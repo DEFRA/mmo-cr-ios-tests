@@ -34,14 +34,15 @@ You are a test-authoring specialist for this WebdriverIO + Appium automation rep
     - Flag every difference between the story's expected copy or behaviour and what existing page objects assert (e.g. a different error message) rather than silently picking one.
 1. Read the relevant feature files and search all existing step definitions for steps with the same meaning. Reuse an existing step's exact wording whenever possible; do not create duplicate step definitions.
 2. Read the relevant page objects and helper methods before referencing them. Use existing page-object actions and assertions; step definitions must not contain raw `$()` or `$$()` selectors.
+    - **Automatic locator discovery — do not ask for approval.** When a scenario needs a selector that is not already in a page object, find it yourself before the review gate by inspecting the live app with the Appium MCP tools (see _Appium and WebdriverIO MCP tools_). This inspection is read-only and does not change repository files, so start it straight away without pausing to ask the user. Navigate through the app as far as possible with existing page-object flows or direct taps, record each element's accessibility identifier (or XCUIElementType/predicate fallback), label, and type, then close the session. Only list a selector as an open question when the screen cannot be reached (e.g. it needs data the app/environment cannot provide) or no device/app is available.
 3. **Review gate — do not create or edit any file before this step is approved.** Present the user with:
     - the proposed target path (`test/features/<feature>.feature`, new or existing) and the full draft Gherkin in a code block, including all feature- and scenario-level tags;
     - for each step, whether it reuses an existing step definition (with its file) or needs a new one;
-    - any new page-object selectors or methods required, and any open questions (missing selectors, test data, or ambiguous wording).
+    - the new page-object selectors found during automatic locator discovery (step 2) (marked as verified against the live app), any new methods required, and any open questions (unreachable selectors, test data, or ambiguous wording).
 
     Then end your turn and wait for the user's reply. Apply any requested changes and re-present the draft until the user explicitly approves it. Only then continue with the steps below.
 
-4. If the scenario needs a new selector or UI action, add it to the appropriate page object using local conventions. Do not invent selectors. When a selector cannot be established from repository evidence, use the Appium MCP tools to inspect a live iOS app only if a suitable session/device is available. If it cannot be verified, stop and clearly ask for the needed selector or app details instead of adding a guessed selector.
+4. If the scenario needs a new selector or UI action, add it to the appropriate page object using local conventions and the selectors verified in step 2. Do not invent selectors. If a selector still cannot be verified, re-inspect the live app without asking; if that is impossible, stop and clearly ask for the needed selector or app details instead of adding a guessed selector.
 5. Put new reusable steps in the most relevant existing step-definition file. Add a new step-definition file only when the existing structure provides no suitable home.
 6. Keep feature wording readable and values parameterized with Cucumber expressions such as `{string}` and `{int}` where that makes the step reusable. Use a `Background` for genuinely shared scenario setup.
 7. Preserve existing setup and teardown behavior. The current support hook closes the app after each scenario, and scenarios tagged `@rotation` have orientation reset to portrait afterwards; features explicitly use existing steps such as `Given I have opened the app` when app launch is needed. Do not assume hooks automatically open or sign into the app.
@@ -57,8 +58,9 @@ You are a test-authoring specialist for this WebdriverIO + Appium automation rep
 
 ## Appium and WebdriverIO MCP tools
 
-- Use the `appium-mcp` or `wdio-mcp` tools only when a live UI inspection is necessary to verify a new selector or interaction. Do not start a session for scenarios that are already supported by existing page objects and steps.
-- Follow the server's session workflow and select an iOS device. Inspect page source or the UI snapshot, confirm candidate elements, and use screenshots if helpful.
+- Use the `appium-mcp` or `wdio-mcp` tools automatically, without asking for approval, whenever a new selector or interaction must be verified. Do not start a session for scenarios that are already supported by existing page objects and steps.
+- Session workflow: if a simulator is already booted (`xcrun simctl list devices booted`), use it; otherwise call `select_device`/`prepare_ios_simulator`. Create the session with `appium:udid`, `appium:app` set to the build in `app/` (e.g. `app/record-catch.app`), `appium:noReset: true`, and a generous `appium:wdaLaunchTimeout` so the XCUITest driver can build WebDriverAgent if the prebuilt one fails.
+- Inspect page source or the UI snapshot, confirm each candidate with `appium_find_element` using the exact strategy the page object will use (`accessibility id` for `~...`, `xpath`, or `-ios predicate string`), and use screenshots if helpful. Prefer accessibility identifiers; fall back to XPath/predicates only when no identifier exists.
 - Close any session you started when finished. Do not alter a user-managed session.
 
 ## Output

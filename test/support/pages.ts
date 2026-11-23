@@ -9,6 +9,7 @@ import DataPreparationPage from '../page-objects/dataPreparationPage.ts';
 import GearMeasurementsPage from '../page-objects/gearMeasurementsPage.ts';
 import HomePage from '../page-objects/homePage.ts';
 import LandingStoragePage from '../page-objects/landingStoragePage.ts';
+import PasswordResetPage from '../page-objects/passwordResetPage.ts';
 import RecordSpeciesWeightsPage from '../page-objects/recordSpeciesWeightsPage.ts';
 import SelectGearPage from '../page-objects/selectGearPage.ts';
 import SelectPortDeparturePage from '../page-objects/selectPortDeparturePage.ts';
@@ -32,6 +33,16 @@ export interface PageDefinition {
 // Keys are the page names used in feature files, e.g. "Then I should be on the add gear page".
 const pages = {
     'sign-in': { page: SignInPage, heading: () => SignInPage.heading },
+    'reset your password': {
+        page: PasswordResetPage,
+        heading: () => PasswordResetPage.heading,
+        validationError: () => PasswordResetPage.emailError,
+    },
+    'enter your reset code': {
+        page: PasswordResetPage,
+        heading: () => PasswordResetPage.enterCodeHeading,
+        validationError: () => PasswordResetPage.codeError,
+    },
     'data preparation': {
         page: DataPreparationPage,
         heading: () => DataPreparationPage.heading,

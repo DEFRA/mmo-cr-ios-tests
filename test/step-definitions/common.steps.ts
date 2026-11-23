@@ -48,6 +48,14 @@ Then('I should see a validation error on the {page} page', async (name: PageName
     await expect(validationError()).toBeDisplayed();
 });
 
+Then('I should not see a validation error on the {page} page', async (name: PageName) => {
+    const { validationError } = getPage(name);
+    if (!validationError) {
+        throw new Error(`No validation error is defined for the ${name} page`);
+    }
+    await expect(validationError()).not.toBeDisplayed();
+});
+
 Then('I should see the save and continue button on the {page} page', async (name: PageName) => {
     await expect(catchRecordPage(name).saveContinueButton).toBeDisplayed();
 });

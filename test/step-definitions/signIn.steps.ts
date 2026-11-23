@@ -1,5 +1,6 @@
 import { Then, When } from '@wdio/cucumber-framework';
 import { getIosTestCredentials } from '../helpers/testCredentials.ts';
+import PasswordResetPage from '../page-objects/passwordResetPage.ts';
 import SignInPage from '../page-objects/signInPage.ts';
 import type { CatchRecordWorld } from '../support/world.ts';
 
@@ -150,4 +151,55 @@ Then('I should not see the password validation error', async () => {
 
 When('I rotate the device to {word}', async (orientation: string) => {
     await driver.setOrientation(orientation.toUpperCase());
+});
+
+When('I tap the forgotten password link', async () => {
+    await SignInPage.openForgottenPassword();
+});
+
+Then('I should see the reset your password controls', async () => {
+    await expect(PasswordResetPage.heading).toBeDisplayed();
+    await expect(PasswordResetPage.guidance).toBeDisplayed();
+    await expect(PasswordResetPage.emailField).toBeDisplayed();
+    await expect(PasswordResetPage.sendCodeButton).toBeDisplayed();
+});
+
+When('I enter the reset email {string}', async (email: string) => {
+    await PasswordResetPage.enterEmail(email);
+});
+
+When('I tap the send reset code button', async () => {
+    await PasswordResetPage.tapSendCode();
+});
+
+When('I request a reset code for {string}', async (email: string) => {
+    await PasswordResetPage.requestResetCode(email);
+});
+
+Then('the reset email field should be blank', async () => {
+    expect(await PasswordResetPage.emailField.getAttribute('value')).toBeFalsy();
+});
+
+Then('I should see the enter your reset code controls', async () => {
+    await expect(PasswordResetPage.enterCodeHeading).toBeDisplayed();
+    await expect(PasswordResetPage.enterCodeGuidance).toBeDisplayed();
+    await expect(PasswordResetPage.codeField).toBeDisplayed();
+    await expect(PasswordResetPage.continueButton).toBeDisplayed();
+    await expect(PasswordResetPage.sendNewCodeButton).toBeDisplayed();
+});
+
+When('I enter the reset code {string}', async (code: string) => {
+    await PasswordResetPage.enterCode(code);
+});
+
+When('I tap the reset code continue button', async () => {
+    await PasswordResetPage.tapContinue();
+});
+
+When('I tap the send a new code button', async () => {
+    await PasswordResetPage.tapSendNewCode();
+});
+
+Then('I should see the incorrect reset code error', async () => {
+    await expect(PasswordResetPage.incorrectCodeError).toBeDisplayed();
 });
