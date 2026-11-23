@@ -55,7 +55,15 @@ export class SignInPage extends BasePage {
     }
 
     get createAccountIcon() {
+        return $('//XCUIElementTypeButton[@name="SignIn.createAccountLink"]/XCUIElementTypeImage');
+    }
+
+    get createAccountCollapsedIcon() {
         return $('~chevron.right');
+    }
+
+    get createAccountExpandedIcon() {
+        return $('~chevron.down');
     }
 
     get vesselOwnerHeading() {

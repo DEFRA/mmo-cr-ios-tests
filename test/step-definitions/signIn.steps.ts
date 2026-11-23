@@ -45,10 +45,15 @@ When('I tap the create an account link', async () => {
 });
 
 Then('I should see the create an account guidance', async () => {
-    await expect(SignInPage.vesselOwnerHeading).toBeDisplayed();
-    await expect(SignInPage.vesselOwnerGuidance).toBeDisplayed();
-    await expect(SignInPage.skipperOrAgentHeading).toBeDisplayed();
-    await expect(SignInPage.skipperOrAgentGuidance).toBeDisplayed();
+    for (const element of [
+        SignInPage.vesselOwnerHeading,
+        SignInPage.vesselOwnerGuidance,
+        SignInPage.skipperOrAgentHeading,
+        SignInPage.skipperOrAgentGuidance,
+    ]) {
+        await SignInPage.scrollToElementIfExisting(element);
+        await expect(element).toBeDisplayed();
+    }
 });
 
 Then('I should not see the create an account guidance', async () => {
@@ -56,6 +61,18 @@ Then('I should not see the create an account guidance', async () => {
     await expect(SignInPage.vesselOwnerGuidance).not.toBeDisplayed();
     await expect(SignInPage.skipperOrAgentHeading).not.toBeDisplayed();
     await expect(SignInPage.skipperOrAgentGuidance).not.toBeDisplayed();
+});
+
+Then('the create an account icon should be {word}', async (state: string) => {
+    if (state === 'expanded') {
+        await expect(SignInPage.createAccountExpandedIcon).toBeDisplayed();
+        await expect(SignInPage.createAccountCollapsedIcon).not.toBeDisplayed();
+    } else if (state === 'collapsed') {
+        await expect(SignInPage.createAccountCollapsedIcon).toBeDisplayed();
+        await expect(SignInPage.createAccountExpandedIcon).not.toBeDisplayed();
+    } else {
+        throw new Error(`Unknown create an account icon state: ${state}`);
+    }
 });
 
 When('I tap the create an account link again', async () => {
