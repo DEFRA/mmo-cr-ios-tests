@@ -39,8 +39,7 @@ Then('the port result {string} should not be displayed', async (port: string) =>
 
 Then('the port result {string} should be displayed', async (port: string) => {
     const result = AddPortPage.portResult(port);
-    await result.waitForExist({ timeout: 10000 });
-    await AddPortPage.scrollToElement(result);
+    await AddPortPage.scrollToElement(result, 10000);
     await expect(result).toBeDisplayed();
 });
 

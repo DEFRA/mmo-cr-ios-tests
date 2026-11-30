@@ -50,8 +50,7 @@ Then('the gear result {string} should not be displayed', async (gear: string) =>
 
 Then('the gear result {string} should be displayed', async (gear: string) => {
     const result = AddGearPage.gearResult(gear);
-    await result.waitForExist({ timeout: 10000 });
-    await AddGearPage.scrollToElementIfExisting(result);
+    await AddGearPage.scrollToElement(result, 10000);
     await expect(result).toBeDisplayed();
 });
 

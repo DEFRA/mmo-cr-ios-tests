@@ -102,8 +102,6 @@ const pages = {
 
 export type PageName = keyof typeof pages;
 
-export const pageNames = Object.keys(pages) as PageName[];
-
 export function getPage(name: PageName): PageDefinition {
     return pages[name];
 }

@@ -4,19 +4,27 @@ import { logStep, logError } from '../common/logger.ts';
 export class BaseCatchRecordPage extends BasePage {
     protected pageId?: string;
 
+    protected requirePageId(): string {
+        if (!this.pageId) {
+            throw new Error('pageId not defined');
+        }
+        return this.pageId;
+    }
+
     get referenceNumber() {
-        if (!this.pageId) throw new Error('pageId not defined');
-        return this.selector(`CatchRecord.${this.pageId}.referenceNumber`);
+        return this.selector(`CatchRecord.${this.requirePageId()}.referenceNumber`);
     }
 
     get heading() {
-        if (!this.pageId) throw new Error('pageId not defined');
-        return this.selector(`CatchRecord.${this.pageId}.heading`);
+        return this.selector(`CatchRecord.${this.requirePageId()}.heading`);
     }
 
     get saveContinueButton() {
-        if (!this.pageId) throw new Error('pageId not defined');
-        return this.selector(`CatchRecord.${this.pageId}.saveContinue`);
+        return this.selector(`CatchRecord.${this.requirePageId()}.saveContinue`);
+    }
+
+    protected yesNoOption(option: 'yes' | 'no') {
+        return this.selector(`CatchRecord.${this.requirePageId()}.option.${option}`);
     }
 
     async continueToNextStep() {
@@ -43,9 +51,7 @@ export class BaseCatchRecordPage extends BasePage {
     ) {
         logStep(`Searching for term "${term}" and selecting result`);
         await searchField.setValue(term);
-        await result.waitForExist({ timeout: 10000 });
-        await this.scrollToElementIfExisting(result);
-        await result.waitForDisplayed({ timeout: 10000 });
+        await this.scrollToElement(result, 10000);
         await result.click();
     }
 

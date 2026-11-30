@@ -80,8 +80,7 @@ When('I search for the area {string}', async (term: string) => {
 
 Then('the area result {string} should be displayed', async (area: string) => {
     const result = CatchLocationManualEntryPage.areaResult(area);
-    await result.waitForExist({ timeout: 10000 });
-    await CatchLocationManualEntryPage.scrollToElementIfExisting(result);
+    await CatchLocationManualEntryPage.scrollToElement(result, 10000);
     await expect(result).toBeDisplayed();
 });
 

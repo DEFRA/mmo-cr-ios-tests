@@ -15,17 +15,16 @@ export class TripTodayPage extends BaseCatchRecordPage {
     }
 
     get yesOption() {
-        return $('~CatchRecord.tripToday.option.yes');
+        return this.yesNoOption('yes');
     }
 
     get noOption() {
-        return $('~CatchRecord.tripToday.option.no');
+        return this.yesNoOption('no');
     }
-    async selectTripToday(option: 'yes' | 'no') {
-        logStep('selectTripToday with option: ' + option);
-        const selectedOption = option === 'yes' ? this.yesOption : this.noOption;
 
-        await selectedOption.click();
+    async selectTripToday(option: 'yes' | 'no') {
+        logStep(`selectTripToday with option: ${option}`);
+        await this.yesNoOption(option).click();
         const nextPageHeading =
             option === 'yes' ? AddPortPage.heading : TripDateDeparturePage.heading;
         await nextPageHeading.waitForDisplayed();

@@ -3,8 +3,7 @@ import { logStep } from '../common/logger.ts';
 
 export abstract class TripDatePage extends BaseCatchRecordPage {
     get datePicker() {
-        if (!this.pageId) throw new Error('pageId not defined');
-        return $(`~CatchRecord.${this.pageId}.picker`);
+        return this.selector(`CatchRecord.${this.requirePageId()}.picker`);
     }
 
     get monthPicker() {

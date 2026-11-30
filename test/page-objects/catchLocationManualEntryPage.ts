@@ -1,20 +1,15 @@
-import { BaseCatchRecordPage } from './baseCatchRecordPage.ts';
+import { SearchDropdownPage } from './searchDropdownPage.ts';
 import { logStep } from '../common/logger.ts';
 
-export class CatchLocationManualEntryPage extends BaseCatchRecordPage {
+export class CatchLocationManualEntryPage extends SearchDropdownPage {
     protected override pageId = 'catchLocationManualEntry';
 
     get description() {
         return $('~Enter the statistical sub area where most of your catch was caught using Pots');
     }
 
-    get searchField() {
-        return $(
-            '//XCUIElementTypeTextField[@placeholderValue="Type to search (minimum 2 characters)"]',
-        );
-    }
     areaResult(code: string) {
-        return $(`~SearchDropdownField.result.${code}`);
+        return this.dropdownResult(code);
     }
 
     get validationError() {
@@ -22,8 +17,7 @@ export class CatchLocationManualEntryPage extends BaseCatchRecordPage {
     }
 
     async searchForArea(term: string) {
-        logStep('searchForArea');
-        await this.searchField.setValue(term);
+        await this.enterSearchTerm(term, 'searchForArea');
     }
 
     async searchAndSelectArea(searchTerm: string, code: string) {
@@ -33,8 +27,7 @@ export class CatchLocationManualEntryPage extends BaseCatchRecordPage {
 
     async selectArea(code: string, searchTerm?: string) {
         logStep('selectArea');
-        const term = searchTerm || code.substring(0, 2);
-        await this.searchAndSelectArea(term, code);
+        await this.selectDropdownOption(code, searchTerm);
     }
 }
 

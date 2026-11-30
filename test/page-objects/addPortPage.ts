@@ -1,26 +1,19 @@
-import { BaseCatchRecordPage } from './baseCatchRecordPage.ts';
+import { SearchDropdownPage } from './searchDropdownPage.ts';
 import { logStep } from '../common/logger.ts';
 
-export class AddPortPage extends BaseCatchRecordPage {
+export class AddPortPage extends SearchDropdownPage {
     protected override pageId = 'addPort';
-
-    get searchField() {
-        return $(
-            '//XCUIElementTypeTextField[@placeholderValue="Type to search (minimum 2 characters)"]',
-        );
-    }
 
     get validationError() {
         return $('~Select a port from the list');
     }
 
     portResult(portName: string) {
-        return $(`~SearchDropdownField.result.${portName}`);
+        return this.dropdownResult(portName);
     }
 
     async enterPortSearch(term: string) {
-        logStep('enterPortSearch');
-        await this.searchField.setValue(term);
+        await this.enterSearchTerm(term, 'enterPortSearch');
     }
 
     async searchAndSelectPort(searchTerm: string, portName: string) {
@@ -29,9 +22,8 @@ export class AddPortPage extends BaseCatchRecordPage {
     }
 
     async selectPort(portName: string, searchTerm?: string) {
-        logStep('selectPort with port name: ' + portName);
-        const term = searchTerm || portName.substring(0, 2);
-        await this.searchAndSelectPort(term, portName);
+        logStep(`selectPort with port name: ${portName}`);
+        await this.selectDropdownOption(portName, searchTerm);
     }
 }
 

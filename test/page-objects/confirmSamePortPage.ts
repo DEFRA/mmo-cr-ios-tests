@@ -17,17 +17,16 @@ export class ConfirmSamePortPage extends BaseCatchRecordPage {
     }
 
     get yesOption() {
-        return $('~CatchRecord.confirmSamePort.option.yes');
+        return this.yesNoOption('yes');
     }
 
     get noOption() {
-        return $('~CatchRecord.confirmSamePort.option.no');
+        return this.yesNoOption('no');
     }
 
     async selectSamePort(option: 'yes' | 'no') {
         logStep(`selectSamePort option=${option}`);
-        const selectedOption = option === 'yes' ? this.yesOption : this.noOption;
-        await selectedOption.click();
+        await this.yesNoOption(option).click();
 
         const nextPageHeading =
             option === 'yes' ? AddGearPage.heading : SelectPortDeparturePage.heading;

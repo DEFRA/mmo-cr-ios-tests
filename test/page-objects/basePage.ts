@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises';
 import { logStep, logInfo, logWarn, logError } from '../common/logger.ts';
 
 export class BasePage {
@@ -22,7 +23,7 @@ export class BasePage {
                     `BasePage: Failed to open app on attempt ${String(attempt)}. Error: ${String(error)}`,
                 );
                 if (attempt < 3) {
-                    await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+                    await delay(attempt * 2000);
                 }
             }
         }
@@ -90,7 +91,7 @@ export class BasePage {
                 interval: 250,
             });
             const alertText = await this.getAlertText();
-            if (/save password|password/i.test(alertText)) {
+            if (/password/i.test(alertText)) {
                 await this.dismissAlert();
             }
         } catch {
@@ -122,70 +123,85 @@ export class BasePage {
         return $(`//XCUIElementTypeTextField[@name="${name}"]`);
     }
 
-    async scrollToElement(element: ReturnType<typeof $>) {
+    async scrollToElement(element: ReturnType<typeof $>, timeout?: number) {
         logStep('scrollToElement');
-        await element.waitForExist();
-        await this.scrollToElementIfExisting(element);
-        await element.waitForDisplayed();
+        const waitOptions = timeout !== undefined ? { timeout } : undefined;
+        await element.waitForExist(waitOptions);
+        await this.scrollIntoView(element);
+        await element.waitForDisplayed(waitOptions);
     }
 
     async scrollToElementIfExisting(element: ReturnType<typeof $>) {
-        if ((await element.isExisting()) && !(await element.isDisplayed())) {
-            const selectorStr = element.selector as unknown as string;
-
-            if (typeof selectorStr === 'string' && selectorStr.startsWith('~')) {
-                try {
-                    await browser.execute('mobile: scroll', {
-                        direction: 'down',
-                        name: selectorStr.substring(1),
-                    });
-                    if (await element.isDisplayed()) {
-                        return;
-                    }
-                } catch {
-                    // fall through to the next scroll strategy
-                }
-            }
-
-            const elementId = await element.elementId;
-
-            try {
-                await browser.execute('mobile: scrollToElement', {
-                    element: elementId,
-                });
-                if (await element.isDisplayed()) {
-                    return;
-                }
-            } catch {
-                // fall through to the next scroll strategy
-            }
-
-            // 'mobile: scrollToElement' is missing on older XCUITest drivers (e.g. BrowserStack defaults)
-            try {
-                await browser.execute('mobile: scroll', {
-                    elementId: elementId,
-                    toVisible: true,
-                });
-                if (await element.isDisplayed()) {
-                    return;
-                }
-            } catch {
-                // fall back to swiping
-            }
-
-            for (let i = 0; i < 10; i++) {
-                await browser.execute('mobile: swipe', { direction: 'up' });
-                if (await element.isDisplayed()) {
-                    return;
-                }
-            }
+        if (await element.isExisting()) {
+            await this.scrollIntoView(element);
         }
     }
 
     async scrollAndClickIfExisting(element: ReturnType<typeof $>) {
         if (await element.isExisting()) {
-            await this.scrollToElementIfExisting(element);
+            await this.scrollIntoView(element);
             await element.click();
+        }
+    }
+
+    private async isDisplayedAfter(
+        element: ReturnType<typeof $>,
+        scrollAction: () => Promise<unknown>,
+    ): Promise<boolean> {
+        try {
+            await scrollAction();
+            return await element.isDisplayed();
+        } catch {
+            return false;
+        }
+    }
+
+    private async scrollIntoView(element: ReturnType<typeof $>) {
+        if (await element.isDisplayed()) {
+            return;
+        }
+
+        const selectorStr = element.selector as unknown as string;
+        if (
+            typeof selectorStr === 'string' &&
+            selectorStr.startsWith('~') &&
+            (await this.isDisplayedAfter(element, () =>
+                browser.execute('mobile: scroll', {
+                    direction: 'down',
+                    name: selectorStr.substring(1),
+                }),
+            ))
+        ) {
+            return;
+        }
+
+        const elementId = await element.elementId;
+
+        if (
+            await this.isDisplayedAfter(element, () =>
+                browser.execute('mobile: scrollToElement', { element: elementId }),
+            )
+        ) {
+            return;
+        }
+
+        // 'mobile: scrollToElement' is missing on older XCUITest drivers (e.g. BrowserStack defaults)
+        if (
+            await this.isDisplayedAfter(element, () =>
+                browser.execute('mobile: scroll', {
+                    elementId,
+                    toVisible: true,
+                }),
+            )
+        ) {
+            return;
+        }
+
+        for (let i = 0; i < 10; i++) {
+            await browser.execute('mobile: swipe', { direction: 'up' });
+            if (await element.isDisplayed()) {
+                return;
+            }
         }
     }
 }

@@ -74,22 +74,22 @@ export class HomePage extends BasePage {
         return $(`~Home.table.row.${String(rowIndex)}.date`);
     }
 
-    tableRowVessel(rowIndex: number, vessel: string) {
+    private tableRowCell(rowIndex: number, text: string) {
         return $(
-            `(//XCUIElementTypeStaticText[@name="${vessel}" and @value="${vessel}"])[${String(rowIndex + 1)}]`,
+            `(//XCUIElementTypeStaticText[@name="${text}" and @value="${text}"])[${String(rowIndex + 1)}]`,
         );
+    }
+
+    tableRowVessel(rowIndex: number, vessel: string) {
+        return this.tableRowCell(rowIndex, vessel);
     }
 
     tableRowStatus(rowIndex: number, status: string) {
-        return $(
-            `(//XCUIElementTypeStaticText[@name="${status}" and @value="${status}"])[${String(rowIndex + 1)}]`,
-        );
+        return this.tableRowCell(rowIndex, status);
     }
 
     tableRowCreatedBy(rowIndex: number, createdBy: string) {
-        return $(
-            `(//XCUIElementTypeStaticText[@name="${createdBy}" and @value="${createdBy}"])[${String(rowIndex + 1)}]`,
-        );
+        return this.tableRowCell(rowIndex, createdBy);
     }
 
     async openTrip(rowIndex: number) {
@@ -109,7 +109,8 @@ export class HomePage extends BasePage {
 
     async clickCreateRecordButton() {
         logStep('clickCreateRecordButton');
-        await this.scrollAndClickIfExisting(this.createRecordButton);
+        await this.scrollToElement(this.createRecordButton);
+        await this.createRecordButton.click();
     }
 
     async goToNotifications() {

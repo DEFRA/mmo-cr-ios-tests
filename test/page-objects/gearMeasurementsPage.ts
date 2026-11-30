@@ -13,7 +13,7 @@ export class GearMeasurementsPage extends BaseCatchRecordPage {
     }
 
     get meshSizeField() {
-        return $('//XCUIElementTypeTextField[@name="CatchRecord.gearMeasurements.field.meshSize"]');
+        return this.textField('CatchRecord.gearMeasurements.field.meshSize');
     }
     async enterMeshSize(value: string) {
         logStep('enterMeshSize');

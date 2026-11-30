@@ -1,7 +1,7 @@
-import { BaseCatchRecordPage } from './baseCatchRecordPage.ts';
+import { SearchDropdownPage } from './searchDropdownPage.ts';
 import { logStep } from '../common/logger.ts';
 
-export class AddGearPage extends BaseCatchRecordPage {
+export class AddGearPage extends SearchDropdownPage {
     protected override pageId = 'addGear';
 
     get emptyStateText() {
@@ -16,22 +16,16 @@ export class AddGearPage extends BaseCatchRecordPage {
         return $('~CatchRecord.addGear.search');
     }
 
-    get searchField() {
-        return $(
-            '//XCUIElementTypeTextField[@placeholderValue="Type to search (minimum 2 characters)"]',
-        );
-    }
     get validationError() {
         return $('~Select the gear you want to add');
     }
 
     gearResult(gearName: string) {
-        return $(`~SearchDropdownField.result.${gearName}`);
+        return this.dropdownResult(gearName);
     }
 
     async enterGearSearch(term: string) {
-        logStep('enterGearSearch');
-        await this.searchField.setValue(term);
+        await this.enterSearchTerm(term, 'enterGearSearch');
     }
 
     async searchAndSelectGear(searchTerm: string, gearName: string) {
@@ -40,9 +34,8 @@ export class AddGearPage extends BaseCatchRecordPage {
     }
 
     async selectGear(gearName: string, searchTerm?: string) {
-        logStep('selectGear with gear name: ' + gearName);
-        const term = searchTerm || gearName.substring(0, 2);
-        await this.searchAndSelectGear(term, gearName);
+        logStep(`selectGear with gear name: ${gearName}`);
+        await this.selectDropdownOption(gearName, searchTerm);
     }
 }
 

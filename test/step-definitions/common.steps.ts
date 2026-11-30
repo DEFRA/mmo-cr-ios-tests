@@ -4,6 +4,8 @@ import { BaseCatchRecordPage } from '../page-objects/baseCatchRecordPage.ts';
 import SignInPage from '../page-objects/signInPage.ts';
 import { getPage, type PageName } from '../support/pages.ts';
 
+const baseCatchRecordPage = new BaseCatchRecordPage();
+
 function catchRecordPage(name: PageName): BaseCatchRecordPage {
     const { page } = getPage(name);
     if (!(page instanceof BaseCatchRecordPage)) {
@@ -37,7 +39,7 @@ When('I save and continue on the {page} page', async (name: PageName) => {
 });
 
 When('I tap the back button', async () => {
-    await new BaseCatchRecordPage().backButton.click();
+    await baseCatchRecordPage.backButton.click();
 });
 
 Then('I should see a validation error on the {page} page', async (name: PageName) => {

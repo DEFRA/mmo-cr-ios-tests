@@ -15,18 +15,6 @@ import SignInPage from '../page-objects/signInPage.ts';
 import TripTodayPage from '../page-objects/tripTodayPage.ts';
 import { getIosTestCredentials } from './testCredentials.ts';
 
-export interface CatchRecordJourneyData {
-    vessel: 'ACHILLES' | 'HERCULES';
-    port: string;
-    gear: string;
-    meshSize: string;
-    gearVariables: Record<string, string>;
-    catchArea: string;
-    species: string;
-    weight: string;
-    landingStorage: 'yes' | 'no';
-}
-
 export class IosFlowNavigator {
     async signIn() {
         logStep('signIn');
@@ -37,7 +25,6 @@ export class IosFlowNavigator {
 
     async openCreateRecord() {
         logStep('openCreateRecord');
-        await HomePage.scrollToElement(HomePage.createRecordButton);
         await HomePage.clickCreateRecordButton();
     }
     async selectVessel(vessel: 'ACHILLES' | 'HERCULES') {
@@ -95,7 +82,7 @@ export class IosFlowNavigator {
     }
 
     async completeCatchLocation(area: string) {
-        logStep(`area=${area}`);
+        logStep(`completeCatchLocation area=${area}`);
         await CatchLocationPage.selectArea(area);
         await CatchLocationPage.continueToNextStep();
     }
@@ -106,7 +93,7 @@ export class IosFlowNavigator {
     }
 
     async enterSpeciesWeights(species: string, weight: string) {
-        logStep(`enterSpeciesWeights weight=${weight}`);
+        logStep(`enterSpeciesWeights species=${species} weight=${weight}`);
         await RecordSpeciesWeightsPage.enterWeight(species, weight);
         await RecordSpeciesWeightsPage.continueToNextStep();
     }

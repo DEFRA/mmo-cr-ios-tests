@@ -18,47 +18,11 @@ export class CheckYourAnswersPage extends BaseCatchRecordPage {
         return $('-ios predicate string:name == "Species"');
     }
 
-    vesselValue(value: string) {
+    answerValue(value: string) {
         return this.selector(value);
     }
 
-    departurePortValue(value: string) {
-        return this.selector(value);
-    }
-
-    returnPortValue(value: string) {
-        return this.selector(value);
-    }
-
-    statisticalAreaValue(value: string) {
-        return this.selector(value);
-    }
-
-    gearNameValue(value: string) {
-        return this.selector(value);
-    }
-
-    meshSizeValue(value: string) {
-        return this.selector(value);
-    }
-
-    gearVariableValue(value: string) {
-        return this.selector(value);
-    }
-
-    speciesNameValue(value: string) {
-        return this.selector(value);
-    }
-
-    weightAboveValue(value: string) {
-        return this.selector(`${value} kg`);
-    }
-
-    weightBelowValue(value: string) {
-        return this.selector(`${value} kg`);
-    }
-
-    weightDiscardedValue(value: string) {
+    weightValue(value: string) {
         return this.selector(`${value} kg`);
     }
 
@@ -149,49 +113,10 @@ export class CheckYourAnswersPage extends BaseCatchRecordPage {
             '-ios predicate string:name CONTAINS ".speciesCaught." AND name ENDSWITH ".above"',
         );
     }
-    async changeTripVessel() {
-        logStep('changeTripVessel');
-        await this.changeTripVesselButton.click();
-    }
-
-    async changeDeparturePort() {
-        logStep('changeDeparturePort');
-        await this.changeDeparturePortButton.click();
-    }
-
-    async changeReturnPort() {
-        logStep('changeReturnPort');
-        await this.changeReturnPortButton.click();
-    }
-
-    async changeStatisticalArea() {
-        logStep('changeStatisticalArea');
-        await this.changeStatisticalAreaButton.click();
-    }
-
-    async changeGearName() {
-        logStep('changeGearName');
-        await this.changeGearNameButton.click();
-    }
-
-    async changeMeshSize() {
-        logStep('changeMeshSize');
-        await this.changeMeshSizeButton.click();
-    }
-
-    async changeGearVariable(varName: string) {
-        logStep('changeGearVariable');
-        await this.changeGearVariableButton(varName).click();
-    }
-
-    async changeSpeciesName() {
-        logStep('changeSpeciesName');
-        await this.changeSpeciesNameButton.click();
-    }
-
-    async changeWeightAbove() {
-        logStep('changeWeightAbove');
-        await this.changeWeightAboveButton.click();
+    async tapChangeButton(button: ReturnType<typeof $>, answerName: string) {
+        logStep(`change ${answerName}`);
+        await this.scrollToElement(button);
+        await button.click();
     }
 }
 

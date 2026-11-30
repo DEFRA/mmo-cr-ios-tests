@@ -15,11 +15,11 @@ export class LandingStoragePage extends BaseCatchRecordPage {
     }
 
     get yesOption() {
-        return $('~CatchRecord.landingStorage.option.yes');
+        return this.yesNoOption('yes');
     }
 
     get noOption() {
-        return $('~CatchRecord.landingStorage.option.no');
+        return this.yesNoOption('no');
     }
 
     get validationError() {
@@ -27,10 +27,8 @@ export class LandingStoragePage extends BaseCatchRecordPage {
     }
 
     async selectLandingStorage(option: 'yes' | 'no') {
-        logStep('selectLandingStorage with option: ' + option);
-        const selectedOption = option === 'yes' ? this.yesOption : this.noOption;
-
-        await selectedOption.click();
+        logStep(`selectLandingStorage with option: ${option}`);
+        await this.yesNoOption(option).click();
     }
 }
 

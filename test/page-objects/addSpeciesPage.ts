@@ -1,7 +1,7 @@
-import { BaseCatchRecordPage } from './baseCatchRecordPage.ts';
+import { SearchDropdownPage } from './searchDropdownPage.ts';
 import { logStep } from '../common/logger.ts';
 
-export class AddSpeciesPage extends BaseCatchRecordPage {
+export class AddSpeciesPage extends SearchDropdownPage {
     protected override pageId = 'addSpecies';
 
     get emptyStateText() {
@@ -20,7 +20,7 @@ export class AddSpeciesPage extends BaseCatchRecordPage {
         );
     }
 
-    get searchField() {
+    override get searchField() {
         return $('//XCUIElementTypeTextField[contains(@placeholderValue, "Type to search")]');
     }
 
@@ -31,12 +31,13 @@ export class AddSpeciesPage extends BaseCatchRecordPage {
     get contactLink() {
         return $('~CatchRecord.addSpecies.contactLink');
     }
+
     get validationError() {
         return $('~CatchRecord.addSpecies.error');
     }
 
     speciesResult(speciesName: string) {
-        return $(`~SearchDropdownField.result.${speciesName}`);
+        return this.dropdownResult(speciesName);
     }
 
     async enterSpeciesSearch(term: string) {
@@ -49,9 +50,8 @@ export class AddSpeciesPage extends BaseCatchRecordPage {
     }
 
     async selectSpecies(speciesName: string, searchTerm?: string) {
-        logStep('selectSpecies with species name: ' + speciesName);
-        const term = searchTerm || speciesName.substring(0, 2);
-        await this.searchAndSelectSpecies(term, speciesName);
+        logStep(`selectSpecies with species name: ${speciesName}`);
+        await this.selectDropdownOption(speciesName, searchTerm);
     }
 }
 

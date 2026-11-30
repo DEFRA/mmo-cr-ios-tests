@@ -10,8 +10,15 @@ function log(level: Level, message: string): void {
     const line = `[${new Date().toISOString()}] [${level}] ${message}\n`;
     const stream = level === 'WARN' || level === 'ERROR' ? process.stderr : process.stdout;
     stream.write(line);
-    mkdirSync(logDir, { recursive: true });
-    appendFileSync(logFile, line);
+    try {
+        appendFileSync(logFile, line);
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+            throw error;
+        }
+        mkdirSync(logDir, { recursive: true });
+        appendFileSync(logFile, line);
+    }
 }
 
 export function logStep(message: string): void {
