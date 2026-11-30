@@ -1,8 +1,8 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import iosFlowNavigator from '../helpers/iosFlowNavigator.ts';
-import AddPortPage from '../page-objects/addPortPage.ts';
-import SelectPortDeparturePage from '../page-objects/selectPortDeparturePage.ts';
-import SelectPortReturnPage from '../page-objects/selectPortReturnPage.ts';
+import AddPortPage from '../page-objects/port/addPortPage.ts';
+import SelectPortDeparturePage from '../page-objects/port/selectPortDeparturePage.ts';
+import SelectPortReturnPage from '../page-objects/port/selectPortReturnPage.ts';
 
 type PortDirection = 'departure' | 'return';
 

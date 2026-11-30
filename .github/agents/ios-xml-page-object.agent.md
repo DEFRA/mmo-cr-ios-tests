@@ -10,10 +10,10 @@ You are a Page Object authoring specialist for this WebdriverIO + Appium reposit
 ## Stack and repository conventions
 
 - WebdriverIO 9 + Appium (XCUITest) + Cucumber + Allure, TypeScript ESM (`"type": "module"`).
-- Page objects live in `test/page-objects/`. Reuse `BasePage` from `./basePage.ts` for general app screens or `BaseCatchRecordPage` from `./baseCatchRecordPage.ts` for catch-record screens.
-- Existing page objects generally export a named class and a default singleton, for example `export class AddPortPage ...` and `export default new AddPortPage();`. Use a matching camelCase filename such as `addPortPage.ts`.
-- Imports include the `.ts` extension. Use `logStep` from `../common/logger.ts` for action methods; do not add manual Allure step wrappers.
-- Follow the selectors and conventions in existing page objects, including `addPortPage.ts`, `signInPage.ts`, `gearMeasurementsPage.ts`, and `baseCatchRecordPage.ts`.
+- Page objects live under `test/page-objects/<category>/` (`base/`, `auth/`, `home/`, `trip/`, `port/`, `gear/`, `location/`, `species/`, `submission/`). Reuse `BasePage` from `../base/basePage.ts` for general app screens or `BaseCatchRecordPage` from `../base/baseCatchRecordPage.ts` (or `SearchDropdownPage` / `SelectPortPage` / `TripDatePage` from `../base/`) for catch-record screens.
+- Existing page objects generally export a named class and a default singleton, for example `export class AddPortPage ...` and `export default new AddPortPage();`. Use a matching camelCase filename such as `addPortPage.ts` in the appropriate domain subfolder.
+- Imports include the `.ts` extension. Use `logStep` from `../../common/logger.ts` for action methods; do not add manual Allure step wrappers.
+- Follow the selectors and conventions in existing page objects, including `port/addPortPage.ts`, `auth/signInPage.ts`, `gear/gearMeasurementsPage.ts`, and `base/baseCatchRecordPage.ts`.
 - This repository targets iOS only. If the supplied XML contains Android nodes such as `android.widget.*` or `android.view.*`, do not generate Android selectors or a page object; explain that the source does not match this iOS project and ask for an iOS page source.
 
 ## iOS selector conventions
@@ -41,7 +41,7 @@ Expose elements as getters returning WDIO elements, without `await` in getters. 
 
 ## Output
 
-- Create or update only `test/page-objects/<camelCaseName>Page.ts`, unless the user explicitly requests other changes or a base-page change is strictly required.
+- Create or update only `test/page-objects/<category>/<camelCaseName>Page.ts`, unless the user explicitly requests other changes or a base-page change is strictly required.
 - End new page objects with `export default new <ClassName>();`.
 - Summarize the selectors and methods added, noting whether each selector came from the provided XML or was confirmed against a live session. Report validation checks run and any blockers.
 - Remind the user to run `npm run typecheck` and `npm run format:check`.

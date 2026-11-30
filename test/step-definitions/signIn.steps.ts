@@ -1,5 +1,5 @@
 import { Then, When } from '@wdio/cucumber-framework';
-import SignInPage from '../page-objects/signInPage.ts';
+import SignInPage from '../page-objects/auth/signInPage.ts';
 import type { CatchRecordWorld } from '../support/world.ts';
 
 async function enterCredentials(world: CatchRecordWorld, email: string, password: string) {

@@ -1,18 +1,18 @@
 import { logStep } from '../common/logger.ts';
-import AddGearPage from '../page-objects/addGearPage.ts';
-import AddPortPage from '../page-objects/addPortPage.ts';
-import AddSpeciesPage from '../page-objects/addSpeciesPage.ts';
-import CatchLocationPage from '../page-objects/catchLocationPage.ts';
-import ConfirmSamePortPage from '../page-objects/confirmSamePortPage.ts';
-import GearMeasurementsPage from '../page-objects/gearMeasurementsPage.ts';
-import HomePage from '../page-objects/homePage.ts';
-import RecordSpeciesWeightsPage from '../page-objects/recordSpeciesWeightsPage.ts';
-import SelectGearPage from '../page-objects/selectGearPage.ts';
-import SelectPortDeparturePage from '../page-objects/selectPortDeparturePage.ts';
-import SelectPortReturnPage from '../page-objects/selectPortReturnPage.ts';
-import SelectVesselPage from '../page-objects/selectVesselPage.ts';
-import SignInPage from '../page-objects/signInPage.ts';
-import TripTodayPage from '../page-objects/tripTodayPage.ts';
+import SignInPage from '../page-objects/auth/signInPage.ts';
+import AddGearPage from '../page-objects/gear/addGearPage.ts';
+import GearMeasurementsPage from '../page-objects/gear/gearMeasurementsPage.ts';
+import SelectGearPage from '../page-objects/gear/selectGearPage.ts';
+import HomePage from '../page-objects/home/homePage.ts';
+import CatchLocationPage from '../page-objects/location/catchLocationPage.ts';
+import AddPortPage from '../page-objects/port/addPortPage.ts';
+import ConfirmSamePortPage from '../page-objects/port/confirmSamePortPage.ts';
+import SelectPortDeparturePage from '../page-objects/port/selectPortDeparturePage.ts';
+import SelectPortReturnPage from '../page-objects/port/selectPortReturnPage.ts';
+import AddSpeciesPage from '../page-objects/species/addSpeciesPage.ts';
+import RecordSpeciesWeightsPage from '../page-objects/species/recordSpeciesWeightsPage.ts';
+import SelectVesselPage from '../page-objects/trip/selectVesselPage.ts';
+import TripTodayPage from '../page-objects/trip/tripTodayPage.ts';
 import { getIosTestCredentials } from './testCredentials.ts';
 
 export class IosFlowNavigator {

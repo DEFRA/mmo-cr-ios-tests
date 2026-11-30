@@ -10,7 +10,7 @@ You are a test-authoring specialist for this WebdriverIO + Appium automation rep
 ## Stack and repository conventions
 
 - WebdriverIO 9 + Appium (XCUITest) + Cucumber (`@wdio/cucumber-framework`) + Allure, TypeScript ESM (`"type": "module"`).
-- Feature files are in `test/features/`; step definitions are in `test/step-definitions/`; page objects are in `test/page-objects/`.
+- Feature files are in `test/features/`; step definitions are in `test/step-definitions/`; page objects are categorised under `test/page-objects/<category>/` (`base/`, `auth/`, `home/`, `trip/`, `port/`, `gear/`, `location/`, `species/`, `submission/`).
 - Page objects extend `BasePage` or `BaseCatchRecordPage` and are generally exported as singleton defaults. Check the target file and nearby examples before choosing a base class or adding a page object.
 - Shared page-name registrations are in `test/support/pages.ts`; custom Cucumber parameter types are in `test/support/parameterTypes.ts`.
 - Journey actions are in `test/helpers/iosFlowNavigator.ts`. Its methods are limited to those currently implemented; verify a method exists before using it.

@@ -39,7 +39,7 @@ npm install
 Tests are written in BDD style with [Cucumber](https://cucumber.io/docs/gherkin/reference/):
 
 - `test/features/**/*.feature` - Gherkin scenarios
-- `test/step-definitions/**/*.steps.ts` - step definitions, built on the page objects in `test/page-objects/`
+- `test/step-definitions/**/*.steps.ts` - step definitions, built on the page objects grouped by domain under `test/page-objects/` (`base/`, `auth/`, `home/`, `trip/`, `port/`, `gear/`, `location/`, `species/`, `submission/`)
 - `test/support/` - custom world, parameter types (`{page}`, `{vessel}`, `{answer}`, `{portDirection}`) and hooks
 
 Page names usable in steps such as `Then I should be on the add gear page` are registered in `test/support/pages.ts`.

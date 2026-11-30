@@ -1,6 +1,6 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import iosFlowNavigator from '../helpers/iosFlowNavigator.ts';
-import RecordSpeciesWeightsPage from '../page-objects/recordSpeciesWeightsPage.ts';
+import RecordSpeciesWeightsPage from '../page-objects/species/recordSpeciesWeightsPage.ts';
 
 const weightFieldGetters: Record<string, (species: string) => ReturnType<typeof $>> = {
     'weight above minimum size': (species) => RecordSpeciesWeightsPage.weightAboveField(species),

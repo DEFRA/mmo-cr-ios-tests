@@ -1,7 +1,7 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import iosFlowNavigator from '../helpers/iosFlowNavigator.ts';
-import CatchLocationManualEntryPage from '../page-objects/catchLocationManualEntryPage.ts';
-import CatchLocationPage from '../page-objects/catchLocationPage.ts';
+import CatchLocationManualEntryPage from '../page-objects/location/catchLocationManualEntryPage.ts';
+import CatchLocationPage from '../page-objects/location/catchLocationPage.ts';
 
 Given('I have selected the catch area {string}', async (area: string) => {
     await iosFlowNavigator.completeCatchLocation(area);

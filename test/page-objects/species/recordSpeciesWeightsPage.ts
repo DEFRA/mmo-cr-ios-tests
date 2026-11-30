@@ -1,5 +1,5 @@
-import { BaseCatchRecordPage } from './baseCatchRecordPage.ts';
-import { logStep } from '../common/logger.ts';
+import { BaseCatchRecordPage } from '../base/baseCatchRecordPage.ts';
+import { logStep } from '../../common/logger.ts';
 
 const weightErrorFragments: Record<string, readonly string[]> = {
     'blank weight': ['Enter the weight above minimum size retained', 'Enter the Weight'],

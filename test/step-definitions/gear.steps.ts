@@ -1,8 +1,8 @@
 import { type DataTable, Given, Then, When } from '@wdio/cucumber-framework';
 import iosFlowNavigator from '../helpers/iosFlowNavigator.ts';
-import AddGearPage from '../page-objects/addGearPage.ts';
-import GearMeasurementsPage from '../page-objects/gearMeasurementsPage.ts';
-import SelectGearPage from '../page-objects/selectGearPage.ts';
+import AddGearPage from '../page-objects/gear/addGearPage.ts';
+import GearMeasurementsPage from '../page-objects/gear/gearMeasurementsPage.ts';
+import SelectGearPage from '../page-objects/gear/selectGearPage.ts';
 
 Given('I have added the gear {string}', async (gear: string) => {
     await iosFlowNavigator.addGear(gear);
