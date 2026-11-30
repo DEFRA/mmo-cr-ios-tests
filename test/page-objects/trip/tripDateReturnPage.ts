@@ -1,5 +1,5 @@
-import { TripDatePage } from './tripDatePage.ts';
-import { logStep } from '../common/logger.ts';
+import { TripDatePage } from '../base/tripDatePage.ts';
+import { logStep } from '../../common/logger.ts';
 
 export class TripDateReturnPage extends TripDatePage {
     protected override pageId = 'tripDate.return';

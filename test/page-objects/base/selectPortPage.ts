@@ -1,5 +1,5 @@
 import { BaseCatchRecordPage } from './baseCatchRecordPage.ts';
-import { logStep } from '../common/logger.ts';
+import { logStep } from '../../common/logger.ts';
 
 /**
  * Shared base page for departure and return port selection screens.

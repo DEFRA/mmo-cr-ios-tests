@@ -1,4 +1,4 @@
-import { SelectPortPage } from './selectPortPage.ts';
+import { SelectPortPage } from '../base/selectPortPage.ts';
 
 export class SelectPortReturnPage extends SelectPortPage {
     protected override pageId = 'selectPort.return';

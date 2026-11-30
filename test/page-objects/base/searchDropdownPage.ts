@@ -1,5 +1,5 @@
 import { BaseCatchRecordPage } from './baseCatchRecordPage.ts';
-import { logStep } from '../common/logger.ts';
+import { logStep } from '../../common/logger.ts';
 
 /**
  * Shared base page for catch-record screens using SearchDropdownField type-ahead inputs.

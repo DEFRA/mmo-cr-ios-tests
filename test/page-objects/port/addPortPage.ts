@@ -1,5 +1,5 @@
-import { SearchDropdownPage } from './searchDropdownPage.ts';
-import { logStep } from '../common/logger.ts';
+import { SearchDropdownPage } from '../base/searchDropdownPage.ts';
+import { logStep } from '../../common/logger.ts';
 
 export class AddPortPage extends SearchDropdownPage {
     protected override pageId = 'addPort';
