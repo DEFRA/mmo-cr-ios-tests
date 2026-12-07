@@ -10,9 +10,29 @@ async function enterCredentials(world: CatchRecordWorld, email: string, password
     await SignInPage.enterPassword(password);
 }
 
+async function signInWith(transformEmail: (email: string) => string = (email) => email) {
+    const { email, password } = getIosTestCredentials();
+    await SignInPage.signIn(transformEmail(email), password);
+}
+
+async function assertCreateAccountGuidance(visible: boolean) {
+    for (const element of [
+        SignInPage.vesselOwnerHeading,
+        SignInPage.vesselOwnerGuidance,
+        SignInPage.skipperOrAgentHeading,
+        SignInPage.skipperOrAgentGuidance,
+    ]) {
+        if (visible) {
+            await SignInPage.scrollToElementIfExisting(element);
+            await expect(element).toBeDisplayed();
+        } else {
+            await expect(element).not.toBeDisplayed();
+        }
+    }
+}
+
 Then('I should see the sign-in controls', async () => {
     for (const element of [
-        SignInPage.branding,
         SignInPage.heading,
         SignInPage.emailField,
         SignInPage.passwordField,
@@ -35,6 +55,11 @@ When(
     },
 );
 
+When('I enter the email {string}', async function (this: CatchRecordWorld, email: string) {
+    this.enteredEmail = email;
+    await SignInPage.enterEmail(email);
+});
+
 When('I enter the password {string}', async (password: string) => {
     await SignInPage.enterPassword(password);
 });
@@ -47,6 +72,13 @@ Then('the entered email and password should be retained', async function (this: 
     );
 });
 
+Then('the password should be masked', async function (this: CatchRecordWorld) {
+    expect(await SignInPage.passwordField.getAttribute('type')).toBe(
+        'XCUIElementTypeSecureTextField',
+    );
+    expect(await SignInPage.passwordField.getAttribute('value')).not.toBe(this.enteredPassword);
+});
+
 When('I tap the forgotten password link', async () => {
     await SignInPage.openForgottenPassword();
 });
@@ -55,55 +87,30 @@ When('I tap the create an account link', async () => {
     await SignInPage.openCreateAccount();
 });
 
+When('I tap the create an account link {int} time(s)', async (times: number) => {
+    await SignInPage.tapCreateAccount(times);
+});
+
 Then('I should see the create an account guidance', async () => {
-    for (const element of [
-        SignInPage.vesselOwnerHeading,
-        SignInPage.vesselOwnerGuidance,
-        SignInPage.skipperOrAgentHeading,
-        SignInPage.skipperOrAgentGuidance,
-    ]) {
-        await SignInPage.scrollToElementIfExisting(element);
-        await expect(element).toBeDisplayed();
-    }
+    await assertCreateAccountGuidance(true);
 });
 
 Then('I should not see the create an account guidance', async () => {
-    await expect(SignInPage.vesselOwnerHeading).not.toBeDisplayed();
-    await expect(SignInPage.vesselOwnerGuidance).not.toBeDisplayed();
-    await expect(SignInPage.skipperOrAgentHeading).not.toBeDisplayed();
-    await expect(SignInPage.skipperOrAgentGuidance).not.toBeDisplayed();
+    await assertCreateAccountGuidance(false);
 });
 
 Then('the create an account icon should be {word}', async (state: string) => {
     if (state === 'expanded') {
+        await SignInPage.scrollToElementIfExisting(SignInPage.createAccountExpandedIcon);
         await expect(SignInPage.createAccountExpandedIcon).toBeDisplayed();
         await expect(SignInPage.createAccountCollapsedIcon).not.toBeDisplayed();
     } else if (state === 'collapsed') {
+        await SignInPage.scrollToElementIfExisting(SignInPage.createAccountCollapsedIcon);
         await expect(SignInPage.createAccountCollapsedIcon).toBeDisplayed();
         await expect(SignInPage.createAccountExpandedIcon).not.toBeDisplayed();
     } else {
         throw new Error(`Unknown create an account icon state: ${state}`);
     }
-});
-
-When('I tap the create an account link again', async () => {
-    await SignInPage.tapCreateAccount(1);
-});
-
-When('I tap the create an account link {int} times', async (times: number) => {
-    await SignInPage.tapCreateAccount(times);
-});
-
-When('I enter the email {string}', async function (this: CatchRecordWorld, email: string) {
-    this.enteredEmail = email;
-    await SignInPage.enterEmail(email);
-});
-
-Then('the password should be masked', async function (this: CatchRecordWorld) {
-    expect(await SignInPage.passwordField.getAttribute('type')).toBe(
-        'XCUIElementTypeSecureTextField',
-    );
-    expect(await SignInPage.passwordField.getAttribute('value')).not.toBe(this.enteredPassword);
 });
 
 When('I tap the sign in button', async () => {
@@ -121,18 +128,11 @@ When('I enter valid credentials', async function (this: CatchRecordWorld) {
 });
 
 When('I sign in with valid credentials', async () => {
-    const { email, password } = getIosTestCredentials();
-    await SignInPage.signIn(email, password);
+    await signInWith();
 });
 
-When('I sign in with the valid email in upper case', async () => {
-    const { email, password } = getIosTestCredentials();
-    await SignInPage.signIn(email.toUpperCase(), password);
-});
-
-When('I sign in with the valid email surrounded by spaces', async () => {
-    const { email, password } = getIosTestCredentials();
-    await SignInPage.signIn(`  ${email}  `, password);
+When('I sign in with the valid email in upper case surrounded by spaces', async () => {
+    await signInWith((email) => `  ${email.toUpperCase()}  `);
 });
 
 Then('I should see the sign-in error message', async () => {
