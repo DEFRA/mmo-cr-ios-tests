@@ -1,15 +1,9 @@
-import { BaseCatchRecordPage } from './baseCatchRecordPage.ts';
+import { BaseCatchRecordPage } from '../base/baseCatchRecordPage.ts';
 import { logStep } from '../../common/logger.ts';
 
-/**
- * Shared base page for departure and return port selection screens.
- */
+/** Base page for selecting a departure or return port. */
 export abstract class SelectPortPage extends BaseCatchRecordPage {
     protected abstract readonly direction: 'departure' | 'return';
-
-    get radioGroup() {
-        return this.selector(`CatchRecord.${this.requirePageId()}.radioGroup`);
-    }
 
     portOption(portName: string) {
         return this.selector(
@@ -25,15 +19,25 @@ export abstract class SelectPortPage extends BaseCatchRecordPage {
         return this.selector(`CatchRecord.${this.requirePageId()}.addAnother`);
     }
 
-    async selectPort(portName: string) {
-        logStep(`${this.direction} port selection`);
-        await this.clickFirstExisting(
+    async findPortOption(portName: string) {
+        return this.firstExisting(
             this.optionCandidates(`CatchRecord.${this.requirePageId()}.option`, portName),
-            `Could not find ${this.direction} port option: ${portName}`,
         );
     }
 
+    async selectPort(portName: string) {
+        logStep(`${this.direction} port selection: ${portName}`);
+        const option = await this.findPortOption(portName);
+        if (!option) {
+            throw new Error(`Could not find ${this.direction} port option: ${portName}`);
+        }
+        await this.scrollToElementIfExisting(option);
+        await option.click();
+    }
+
     async addAnotherPort() {
+        logStep(`addAnother ${this.direction} port`);
+        await this.scrollToElement(this.addAnotherPortButton);
         await this.addAnotherPortButton.click();
     }
 }

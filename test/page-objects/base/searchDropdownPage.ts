@@ -1,27 +1,29 @@
 import { BaseCatchRecordPage } from './baseCatchRecordPage.ts';
 import { logStep } from '../../common/logger.ts';
 
-/**
- * Shared base page for catch-record screens using SearchDropdownField type-ahead inputs.
- */
+/** Base page for catch-record screens with a search-and-select dropdown field. */
 export abstract class SearchDropdownPage extends BaseCatchRecordPage {
     get searchField() {
-        return $(
-            '//XCUIElementTypeTextField[@placeholderValue="Type to search (minimum 2 characters)"]',
-        );
+        return $('//XCUIElementTypeTextField[contains(@placeholderValue, "Type to search")]');
     }
 
-    protected dropdownResult(value: string) {
+    searchResult(value: string) {
         return this.selector(`SearchDropdownField.result.${value}`);
     }
 
-    protected async enterSearchTerm(term: string, stepName: string) {
-        logStep(stepName);
+    async enterSearch(term: string) {
+        logStep(`enterSearch term="${term}"`);
         await this.searchField.setValue(term);
     }
 
-    protected async selectDropdownOption(value: string, searchTerm?: string) {
+    async searchAndSelectResult(searchTerm: string, value: string) {
+        logStep(`Searching for "${searchTerm}" and selecting "${value}"`);
+        await this.searchAndSelect(this.searchField, searchTerm, this.searchResult(value));
+    }
+
+    async selectFromSearch(value: string, searchTerm?: string) {
+        logStep(`selectFromSearch value="${value}"`);
         const term = searchTerm || value.substring(0, 2);
-        await this.searchAndSelect(this.searchField, term, this.dropdownResult(value));
+        await this.searchAndSelectResult(term, value);
     }
 }

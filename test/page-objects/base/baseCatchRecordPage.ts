@@ -1,13 +1,11 @@
 import { BasePage } from './basePage.ts';
-import { logStep, logError } from '../../common/logger.ts';
+import { logStep } from '../../common/logger.ts';
 
 export class BaseCatchRecordPage extends BasePage {
     protected pageId?: string;
 
     protected requirePageId(): string {
-        if (!this.pageId) {
-            throw new Error('pageId not defined');
-        }
+        if (!this.pageId) throw new Error('pageId not defined');
         return this.pageId;
     }
 
@@ -23,8 +21,25 @@ export class BaseCatchRecordPage extends BasePage {
         return this.selector(`CatchRecord.${this.requirePageId()}.saveContinue`);
     }
 
-    protected yesNoOption(option: 'yes' | 'no') {
+    get radioGroup() {
+        return this.selector(`CatchRecord.${this.requirePageId()}.radioGroup`);
+    }
+
+    radioOption(option: 'yes' | 'no') {
         return this.selector(`CatchRecord.${this.requirePageId()}.option.${option}`);
+    }
+
+    get yesOption() {
+        return this.radioOption('yes');
+    }
+
+    get noOption() {
+        return this.radioOption('no');
+    }
+
+    async selectYesNo(option: 'yes' | 'no') {
+        logStep(`selectYesNo option=${option}`);
+        await this.radioOption(option).click();
     }
 
     async continueToNextStep() {
@@ -34,10 +49,6 @@ export class BaseCatchRecordPage extends BasePage {
 
     get backButton() {
         return this.selector('ViewHeader.backButton');
-    }
-
-    get branding() {
-        return this.selector('ViewHeader.branding');
     }
 
     get newCatchRecordHeading() {
@@ -51,7 +62,9 @@ export class BaseCatchRecordPage extends BasePage {
     ) {
         logStep(`Searching for term "${term}" and selecting result`);
         await searchField.setValue(term);
-        await this.scrollToElement(result, 10000);
+        await result.waitForExist({ timeout: 10000 });
+        await this.scrollToElementIfExisting(result);
+        await result.waitForDisplayed({ timeout: 10000 });
         await result.click();
     }
 
@@ -65,20 +78,12 @@ export class BaseCatchRecordPage extends BasePage {
         ];
     }
 
-    protected async clickFirstExisting(
-        candidates: ReturnType<typeof $>[],
-        notFoundMessage: string,
-    ) {
-        logStep('Attempting to click first existing candidate');
+    protected async firstExisting(candidates: ReturnType<typeof $>[]) {
         for (const candidate of candidates) {
             if (await candidate.isExisting()) {
-                logStep(`Found candidate and clicking it`);
-                await candidate.click();
-                return;
+                return candidate;
             }
         }
-
-        logError(`BaseCatchRecordPage: Candidates not found. ${notFoundMessage}`);
-        throw new Error(notFoundMessage);
+        return null;
     }
 }

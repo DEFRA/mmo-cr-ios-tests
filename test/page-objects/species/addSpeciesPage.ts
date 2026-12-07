@@ -1,57 +1,28 @@
 import { SearchDropdownPage } from '../base/searchDropdownPage.ts';
-import { logStep } from '../../common/logger.ts';
 
 export class AddSpeciesPage extends SearchDropdownPage {
     protected override pageId = 'addSpecies';
 
-    get emptyStateText() {
-        return $("~You haven't added any species yet.");
+    headingForGear(gearName: string) {
+        return this.staticText('CatchRecord.addSpecies.heading', {
+            value: `Which species did you catch with ${gearName}?`,
+        });
     }
 
     get descriptionText() {
-        return $(
-            '~Select all species you caught, then enter the live weight for each. For example, Edible crab or Salmon.',
-        );
-    }
-
-    get searchLabel() {
-        return $(
-            '//XCUIElementTypeStaticText[starts-with(@value, "Add species to vessel ")][last()]',
+        return this.selector(
+            'Select all the species you caught, with or without catch limits. Then enter estimated live weights. Landed weights can be converted to live weights by multiplying them by a conversion factor.',
         );
     }
 
     override get searchField() {
-        return $('//XCUIElementTypeTextField[contains(@placeholderValue, "Type to search")]');
-    }
-
-    get mistakenLink() {
-        return $('~CatchRecord.addSpecies.mistakenLink');
-    }
-
-    get contactLink() {
-        return $('~CatchRecord.addSpecies.contactLink');
+        return $(
+            '//XCUIElementTypeTextField[starts-with(@name, "Which species did you catch with ") or contains(@placeholderValue, "Type to search")]',
+        );
     }
 
     get validationError() {
-        return $('~CatchRecord.addSpecies.error');
-    }
-
-    speciesResult(speciesName: string) {
-        return this.dropdownResult(speciesName);
-    }
-
-    async enterSpeciesSearch(term: string) {
-        await this.searchField.setValue(term);
-    }
-
-    async searchAndSelectSpecies(searchTerm: string, speciesName: string) {
-        logStep(`Searching for ${searchTerm} and selecting species ${speciesName}`);
-        await this.searchAndSelect(this.searchField, searchTerm, this.speciesResult(speciesName));
-    }
-
-    async selectSpecies(speciesName: string, searchTerm?: string) {
-        logStep(`selectSpecies with species name: ${speciesName}`);
-        await this.selectDropdownOption(speciesName, searchTerm);
+        return this.selector('CatchRecord.addSpecies.error');
     }
 }
 

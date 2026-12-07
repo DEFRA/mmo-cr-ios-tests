@@ -1,4 +1,4 @@
-import { TripDatePage } from '../base/tripDatePage.ts';
+import { TripDatePage } from './tripDatePage.ts';
 import { logStep } from '../../common/logger.ts';
 
 export class TripDateDeparturePage extends TripDatePage {

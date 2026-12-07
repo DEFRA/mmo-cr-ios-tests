@@ -1,10 +1,8 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import iosFlowNavigator from '../helpers/iosFlowNavigator.ts';
-import SignInPage from '../page-objects/auth/signInPage.ts';
 import { BaseCatchRecordPage } from '../page-objects/base/baseCatchRecordPage.ts';
+import SignInPage from '../page-objects/auth/signInPage.ts';
 import { getPage, type PageName } from '../support/pages.ts';
-
-const baseCatchRecordPage = new BaseCatchRecordPage();
 
 function catchRecordPage(name: PageName): BaseCatchRecordPage {
     const { page } = getPage(name);
@@ -39,7 +37,7 @@ When('I save and continue on the {page} page', async (name: PageName) => {
 });
 
 When('I tap the back button', async () => {
-    await baseCatchRecordPage.backButton.click();
+    await new BaseCatchRecordPage().backButton.click();
 });
 
 Then('I should see a validation error on the {page} page', async (name: PageName) => {

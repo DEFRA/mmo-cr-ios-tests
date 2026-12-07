@@ -29,7 +29,6 @@ Feature: End-to-end catch record journey
     And I save and continue on the select gear page
     Then I should be on the catch location page
     When I select the catch area "37E52" on the map
-    And I save and continue on the catch location page
     Then I should be on the add species page
     When I add the species "Atlantic salmon (SAL)"
     Then I should be on the record species weights page
@@ -70,7 +69,6 @@ Feature: End-to-end catch record journey
     And I save and continue on the select gear page
     Then I should be on the catch location page
     When I select the catch area "37E52" on the map
-    And I save and continue on the catch location page
     Then I should be on the add species page
     When I add the species "Atlantic salmon (SAL)"
     Then I should be on the record species weights page

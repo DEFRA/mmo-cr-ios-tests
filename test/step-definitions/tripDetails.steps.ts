@@ -1,11 +1,11 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import { datePartsFromToday } from '../common/dateHelper.ts';
 import iosFlowNavigator from '../helpers/iosFlowNavigator.ts';
-import SelectVesselPage from '../page-objects/trip/selectVesselPage.ts';
-import SubmissionNudgePage from '../page-objects/trip/submissionNudgePage.ts';
-import TripDateDeparturePage from '../page-objects/trip/tripDateDeparturePage.ts';
-import TripDateReturnPage from '../page-objects/trip/tripDateReturnPage.ts';
-import TripTodayPage from '../page-objects/trip/tripTodayPage.ts';
+import SelectVesselPage from '../page-objects/tripDetails/selectVesselPage.ts';
+import SubmissionNudgePage from '../page-objects/tripDetails/submissionNudgePage.ts';
+import TripDateDeparturePage from '../page-objects/tripDetails/tripDateDeparturePage.ts';
+import TripDateReturnPage from '../page-objects/tripDetails/tripDateReturnPage.ts';
+import TripTodayPage from '../page-objects/tripDetails/tripTodayPage.ts';
 
 type Vessel = 'ACHILLES' | 'HERCULES';
 type Answer = 'yes' | 'no';

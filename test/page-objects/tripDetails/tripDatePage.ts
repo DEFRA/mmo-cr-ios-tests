@@ -1,4 +1,4 @@
-import { BaseCatchRecordPage } from './baseCatchRecordPage.ts';
+import { BaseCatchRecordPage } from '../base/baseCatchRecordPage.ts';
 import { logStep } from '../../common/logger.ts';
 
 export abstract class TripDatePage extends BaseCatchRecordPage {

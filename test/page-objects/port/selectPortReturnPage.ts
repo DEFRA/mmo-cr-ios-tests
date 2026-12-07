@@ -1,11 +1,13 @@
-import { SelectPortPage } from '../base/selectPortPage.ts';
+import { SelectPortPage } from './selectPortPage.ts';
 
 export class SelectPortReturnPage extends SelectPortPage {
     protected override pageId = 'selectPort.return';
     protected override readonly direction = 'return';
 
-    get description() {
-        return $('~Select the port name, or the nearest port to where you returned.');
+    get returnPortHeading() {
+        return this.staticText('CatchRecord.selectPort.return.heading', {
+            value: 'Select the port you returned to',
+        });
     }
 }
 

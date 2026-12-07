@@ -1,19 +1,36 @@
 import { logStep } from '../common/logger.ts';
-import SignInPage from '../page-objects/auth/signInPage.ts';
 import AddGearPage from '../page-objects/gear/addGearPage.ts';
-import GearMeasurementsPage from '../page-objects/gear/gearMeasurementsPage.ts';
-import SelectGearPage from '../page-objects/gear/selectGearPage.ts';
-import HomePage from '../page-objects/home/homePage.ts';
-import CatchLocationPage from '../page-objects/location/catchLocationPage.ts';
 import AddPortPage from '../page-objects/port/addPortPage.ts';
-import ConfirmSamePortPage from '../page-objects/port/confirmSamePortPage.ts';
-import SelectPortDeparturePage from '../page-objects/port/selectPortDeparturePage.ts';
-import SelectPortReturnPage from '../page-objects/port/selectPortReturnPage.ts';
 import AddSpeciesPage from '../page-objects/species/addSpeciesPage.ts';
+import CatchLocationPage from '../page-objects/catchLocation/catchLocationPage.ts';
+import CheckYourAnswersPage from '../page-objects/submission/checkYourAnswersPage.ts';
+import ConfirmSamePortPage from '../page-objects/port/confirmSamePortPage.ts';
+import GearMeasurementsPage from '../page-objects/gear/gearMeasurementsPage.ts';
+import HomePage from '../page-objects/home/homePage.ts';
+import LandingStoragePage from '../page-objects/species/landingStoragePage.ts';
+import LandingStorageSpeciesPage from '../page-objects/species/landingStorageSpeciesPage.ts';
 import RecordSpeciesWeightsPage from '../page-objects/species/recordSpeciesWeightsPage.ts';
-import SelectVesselPage from '../page-objects/trip/selectVesselPage.ts';
-import TripTodayPage from '../page-objects/trip/tripTodayPage.ts';
+import SelectGearPage from '../page-objects/gear/selectGearPage.ts';
+import SelectPortDeparturePage from '../page-objects/port/selectPortDeparturePage.ts';
+import type { SelectPortPage } from '../page-objects/port/selectPortPage.ts';
+import SelectPortReturnPage from '../page-objects/port/selectPortReturnPage.ts';
+import SelectVesselPage from '../page-objects/tripDetails/selectVesselPage.ts';
+import SignInPage from '../page-objects/auth/signInPage.ts';
+import TripDateDeparturePage from '../page-objects/tripDetails/tripDateDeparturePage.ts';
+import TripTodayPage from '../page-objects/tripDetails/tripTodayPage.ts';
 import { getIosTestCredentials } from './testCredentials.ts';
+
+export interface CatchRecordJourneyData {
+    vessel: 'ACHILLES' | 'HERCULES';
+    port: string;
+    gear: string;
+    meshSize: string;
+    gearVariables: Record<string, string>;
+    catchArea: string;
+    species: string;
+    weight: string;
+    landingStorage: 'yes' | 'no';
+}
 
 export class IosFlowNavigator {
     async signIn() {
@@ -25,44 +42,61 @@ export class IosFlowNavigator {
 
     async openCreateRecord() {
         logStep('openCreateRecord');
+        await HomePage.scrollToElement(HomePage.createRecordButton);
         await HomePage.clickCreateRecordButton();
     }
     async selectVessel(vessel: 'ACHILLES' | 'HERCULES') {
         logStep(`selectVessel vessel=${vessel}`);
         await SelectVesselPage.selectVessel(vessel);
+        await TripTodayPage.questionHeading.waitForDisplayed();
     }
 
     async selectTripToday(tripToday: 'yes' | 'no') {
         logStep(`selectTripToday tripToday=${tripToday}`);
-        await TripTodayPage.selectTripToday(tripToday);
+        await TripTodayPage.selectYesNo(tripToday);
+        const nextHeading =
+            tripToday === 'yes' ? AddPortPage.heading : TripDateDeparturePage.heading;
+        await nextHeading.waitForDisplayed();
     }
 
     async addPort(portName: string) {
         logStep(`addPort portName=${portName}`);
-        await AddPortPage.selectPort(portName);
+        await AddPortPage.selectFromSearch(portName);
         await AddPortPage.continueToNextStep();
     }
 
     async confirmSamePort(portName: string, option: 'yes' | 'no') {
         logStep(`confirmSamePort option=${option}`);
         await expect(ConfirmSamePortPage.headingForPort(portName)).toBeDisplayed();
-        await ConfirmSamePortPage.selectSamePort(option);
+        await ConfirmSamePortPage.selectYesNo(option);
+        const nextHeading =
+            option === 'yes' ? AddGearPage.heading : SelectPortDeparturePage.heading;
+        await nextHeading.waitForDisplayed();
+    }
+
+    private async selectOrAddPort(page: SelectPortPage, portName: string) {
+        if (!(await page.findPortOption(portName))) {
+            await page.addAnotherPort();
+            await AddPortPage.heading.waitForDisplayed();
+            await this.addPort(portName);
+            await page.heading.waitForDisplayed();
+        }
+        await page.selectPort(portName);
+        await page.continueToNextStep();
     }
 
     async selectDeparturePort(portName: string) {
         logStep(`selectDeparturePort portName=${portName}`);
-        await SelectPortDeparturePage.portOption(portName).click();
-        await SelectPortDeparturePage.continueToNextStep();
+        await this.selectOrAddPort(SelectPortDeparturePage, portName);
     }
 
     async selectReturnPort(portName: string) {
         logStep(`selectReturnPort portName=${portName}`);
-        await SelectPortReturnPage.portOption(portName).click();
-        await SelectPortReturnPage.continueToNextStep();
+        await this.selectOrAddPort(SelectPortReturnPage, portName);
     }
     async addGear(gearName: string) {
         logStep(`addGear gearName=${gearName}`);
-        await AddGearPage.selectGear(gearName);
+        await AddGearPage.selectFromSearch(gearName);
         await AddGearPage.continueToNextStep();
     }
 
@@ -84,18 +118,30 @@ export class IosFlowNavigator {
     async completeCatchLocation(area: string) {
         logStep(`completeCatchLocation area=${area}`);
         await CatchLocationPage.selectArea(area);
-        await CatchLocationPage.continueToNextStep();
+        await AddSpeciesPage.heading.waitForDisplayed();
     }
     async addSpecies(species: string) {
         logStep(`addSpecies species=${species}`);
-        await AddSpeciesPage.selectSpecies(species);
+        await AddSpeciesPage.selectFromSearch(species);
         await AddSpeciesPage.continueToNextStep();
     }
 
     async enterSpeciesWeights(species: string, weight: string) {
-        logStep(`enterSpeciesWeights species=${species} weight=${weight}`);
+        logStep(`enterSpeciesWeights weight=${weight}`);
         await RecordSpeciesWeightsPage.enterWeight(species, weight);
         await RecordSpeciesWeightsPage.continueToNextStep();
+    }
+
+    async completeLandingStorage(option: 'yes' | 'no', species?: string, weight?: string) {
+        logStep(`completeLandingStorage option=${option}`);
+        await LandingStoragePage.selectYesNo(option);
+        await LandingStoragePage.continueToNextStep();
+        if (option === 'yes' && species && weight) {
+            await LandingStorageSpeciesPage.heading.waitForDisplayed();
+            await LandingStorageSpeciesPage.enterWeight(species, weight);
+            await LandingStorageSpeciesPage.continueToNextStep();
+        }
+        await CheckYourAnswersPage.heading.waitForDisplayed();
     }
 }
 

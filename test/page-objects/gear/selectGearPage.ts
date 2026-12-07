@@ -5,11 +5,11 @@ export class SelectGearPage extends BaseCatchRecordPage {
     protected override pageId = 'selectGear';
 
     get description() {
-        return $('~Select all the gears used on your vessel.');
+        return this.selector('Select all the gears used on your vessel.');
     }
 
     get checkboxGroup() {
-        return $('~CatchRecord.selectGear.checkboxGroup');
+        return this.selector('CatchRecord.selectGear.checkboxGroup');
     }
 
     gearOption(code: string) {
@@ -17,15 +17,17 @@ export class SelectGearPage extends BaseCatchRecordPage {
     }
 
     gearLabel(gearName: string) {
-        return $(`~${gearName}`);
+        return this.selector(gearName);
     }
 
     meshDetailText(meshSize: string) {
-        return $(`~Mesh size (mm): ${meshSize}`);
+        return this.selector(`Mesh size (mm): ${meshSize}`);
     }
 
     gearVariableLabel(gearCode: string, variableName: string) {
-        return $(`~CatchRecord.selectGear.variable.${gearCode.toLowerCase()}.${variableName}`);
+        return this.selector(
+            `CatchRecord.selectGear.variable.${gearCode.toLowerCase()}.${variableName}`,
+        );
     }
 
     gearVariableField(gearCode: string, variableName: string) {
@@ -35,24 +37,43 @@ export class SelectGearPage extends BaseCatchRecordPage {
     }
 
     get validationError() {
-        return $('~CatchRecord.selectGear.error');
+        return this.selector('CatchRecord.selectGear.error');
     }
 
     get addAnotherGearButton() {
-        return $('~CatchRecord.selectGear.addAnother');
+        return this.selector('CatchRecord.selectGear.addAnother');
+    }
+
+    get removeGearButton() {
+        return this.selector('CatchRecord.selectGear.removeGear');
+    }
+
+    async findGearOption(gearCode: string) {
+        return this.firstExisting(this.optionCandidates('CatchRecord.selectGear.option', gearCode));
     }
 
     async selectGear(gearCode: string) {
         logStep(`selectGear code: ${gearCode}`);
-        await this.gearOption(gearCode).click();
+        const option = (await this.findGearOption(gearCode)) ?? this.gearOption(gearCode);
+        await this.scrollToElementIfExisting(option);
+        await option.click();
     }
 
     async enterGearVariable(gearCode: string, variableName: string, value: string) {
         logStep(`enterGearVariable code: ${gearCode} var: ${variableName}`);
         await this.gearVariableField(gearCode, variableName).setValue(value);
     }
+
     async addAnotherGear() {
+        logStep('addAnotherGear');
+        await this.scrollToElement(this.addAnotherGearButton);
         await this.addAnotherGearButton.click();
+    }
+
+    async removeGear() {
+        logStep('removeGear');
+        await this.scrollToElement(this.removeGearButton);
+        await this.removeGearButton.click();
     }
 }
 

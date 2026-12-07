@@ -4,28 +4,40 @@ import { logStep, logWarn } from '../../common/logger.ts';
 export class CatchLocationPage extends BaseCatchRecordPage {
     protected override pageId = 'catchLocation';
 
+    headingForGear(gearName: string) {
+        return this.staticText('CatchRecord.catchLocation.heading', {
+            value: `Where was the majority of your catch caught using ${gearName}?`,
+        });
+    }
+
     get nearestAreasDescription() {
-        return $('~The statistical areas nearest to your departure port are shown below.');
+        return this.selector(
+            'The statistical areas nearest to your departure port are shown below.',
+        );
     }
 
     get selectAreaDescription() {
-        return $('~Select the area where most of your catch was caught.');
+        return this.selector('Select the area where most of your catch was caught.');
+    }
+
+    get manualEntryHint() {
+        return this.selector('If it is not listed, select Other to enter it.');
     }
 
     get map() {
-        return $('~CatchRecord.catchLocation.map');
+        return this.selector('CatchRecord.catchLocation.map');
     }
 
     get selectedArea() {
-        return $('~CatchRecord.catchLocation.selectedArea');
+        return this.selector('CatchRecord.catchLocation.selectedArea');
     }
 
     get otherButton() {
-        return $('~CatchRecord.catchLocation.otherButton');
+        return this.selector('CatchRecord.catchLocation.otherButton');
     }
 
     get validationError() {
-        return $('~CatchRecord.catchLocation.error');
+        return this.selector('CatchRecord.catchLocation.error');
     }
 
     mapPin(area: string) {
@@ -48,29 +60,30 @@ export class CatchLocationPage extends BaseCatchRecordPage {
         return pins.length;
     }
 
-    async zoomOut() {
-        logStep('zoomOut');
+    private async pinchMap(scale: number, velocity: number) {
         await this.map.waitForDisplayed({ timeout: 10000 });
         await browser.execute('mobile: pinch', {
             elementId: await this.map.elementId,
-            scale: 0.5,
-            velocity: -1,
+            scale,
+            velocity,
         });
+    }
+
+    async zoomOut() {
+        logStep('zoomOut');
+        await this.pinchMap(0.5, -1);
     }
 
     async zoomIn() {
         logStep('zoomIn');
-        await this.map.waitForDisplayed({ timeout: 10000 });
-        await browser.execute('mobile: pinch', {
-            elementId: await this.map.elementId,
-            scale: 2,
-            velocity: 1,
-        });
+        await this.pinchMap(2, 1);
     }
 
     async selectArea(area: string) {
-        logStep('selectArea with area code: ' + area);
-        await this.mapPin(area).click();
+        logStep(`selectArea with area code: ${area}`);
+        const pin = this.mapPin(area);
+        await pin.waitForDisplayed({ timeout: 10000 });
+        await pin.click();
     }
 
     async openManualEntry() {

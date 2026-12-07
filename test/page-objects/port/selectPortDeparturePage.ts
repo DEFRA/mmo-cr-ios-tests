@@ -1,11 +1,13 @@
-import { SelectPortPage } from '../base/selectPortPage.ts';
+import { SelectPortPage } from './selectPortPage.ts';
 
 export class SelectPortDeparturePage extends SelectPortPage {
     protected override pageId = 'selectPort.departure';
     protected override readonly direction = 'departure';
 
-    get description() {
-        return $('~Select a port name or the nearest port to where you left.');
+    get departurePortHeading() {
+        return this.staticText('CatchRecord.selectPort.departure.heading', {
+            value: 'Select the port you set off from',
+        });
     }
 }
 

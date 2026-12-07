@@ -3,67 +3,75 @@ import { logStep } from '../../common/logger.ts';
 
 export class HomePage extends BasePage {
     get catchRecordsHeading() {
-        return $('~Your catch records');
+        return this.selector('Your catch records');
     }
 
     get webServiceNote() {
-        return $('~To edit trips or manage your account settings, use the web service.');
+        return this.selector('To edit trips or manage your account settings, use the web service.');
+    }
+
+    get emptyRecordsMessage() {
+        return this.selector('Home.records.empty');
     }
 
     get tripEndDateHeader() {
-        return $('~Trip end date');
+        return this.selector('Trip end date');
     }
 
     get vesselHeader() {
-        return $('~Vessel');
+        return this.selector('Vessel');
     }
 
     get statusHeader() {
-        return $('~Status');
+        return this.selector('Status');
     }
 
     get createdByHeader() {
-        return $('~Created by');
+        return this.selector('Created by');
     }
 
     get pagination() {
-        return $('~Pagination');
+        return this.selector('Pagination');
+    }
+
+    paginationPage(pageNumber: number) {
+        return this.selector(`Home.pagination.page.${String(pageNumber)}`);
     }
 
     get currentPage() {
-        return $('~Home.pagination.page.1');
+        return this.paginationPage(1);
     }
 
     get paginationSummary() {
-        return $('~Home.pagination.showing');
+        return this.selector('Home.pagination.showing');
     }
 
     get howToRecordLink() {
-        return $('~Home.howToRecord');
+        return this.selector('Home.howToRecord');
     }
 
     get whatYouNeedToDoHeading() {
-        return $('~What you need to do');
+        return this.selector('What you need to do');
     }
 
     get statusHelpLink() {
-        return $('~Home.statusHelp');
+        return this.selector('Home.statusHelp');
     }
 
     get unsentStatusDescription() {
-        return $('~Saved on your device and not yet submitted.');
+        return this.selector('Saved on your device and not yet submitted.');
     }
 
     get createRecordButton() {
-        return $('~Home.createRecordButton');
+        return this.selector('Home.createRecordButton');
     }
 
     get warningBox() {
-        return $('~Home.warningBox');
+        return this.selector('Home.warningBox');
     }
 
     get contactDefraLink() {
-        return $('~Contact Defra');
+        return this.selector('Contact Defra');
     }
 
     get tripsScrollView() {
@@ -71,25 +79,19 @@ export class HomePage extends BasePage {
     }
 
     tableRowDate(rowIndex: number) {
-        return $(`~Home.table.row.${String(rowIndex)}.date`);
+        return this.selector(`Home.table.row.${String(rowIndex)}.date`);
     }
 
-    private tableRowCell(rowIndex: number, text: string) {
-        return $(
-            `(//XCUIElementTypeStaticText[@name="${text}" and @value="${text}"])[${String(rowIndex + 1)}]`,
-        );
-    }
-
-    tableRowVessel(rowIndex: number, vessel: string) {
-        return this.tableRowCell(rowIndex, vessel);
+    tableRowText(rowIndex: number, text: string) {
+        return this.staticText(text, { value: text, index: rowIndex + 1 });
     }
 
     tableRowStatus(rowIndex: number, status: string) {
-        return this.tableRowCell(rowIndex, status);
-    }
-
-    tableRowCreatedBy(rowIndex: number, createdBy: string) {
-        return this.tableRowCell(rowIndex, createdBy);
+        const bare = status.replace(/^Status:\s*/, '');
+        const prefixed = `Status: ${bare}`;
+        return $(
+            `(//XCUIElementTypeStaticText[(@name="${bare}" or @name="${prefixed}") and (@value="${bare}" or @value="${prefixed}")])[${String(rowIndex + 1)}]`,
+        );
     }
 
     async openTrip(rowIndex: number) {
@@ -109,8 +111,7 @@ export class HomePage extends BasePage {
 
     async clickCreateRecordButton() {
         logStep('clickCreateRecordButton');
-        await this.scrollToElement(this.createRecordButton);
-        await this.createRecordButton.click();
+        await this.scrollAndClickIfExisting(this.createRecordButton);
     }
 
     async goToNotifications() {

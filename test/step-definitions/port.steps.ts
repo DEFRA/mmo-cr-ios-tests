@@ -30,21 +30,22 @@ Then('I should see the port search field', async () => {
 });
 
 When('I search for the port {string}', async (term: string) => {
-    await AddPortPage.enterPortSearch(term);
+    await AddPortPage.enterSearch(term);
 });
 
 Then('the port result {string} should not be displayed', async (port: string) => {
-    await expect(AddPortPage.portResult(port)).not.toBeDisplayed();
+    await expect(AddPortPage.searchResult(port)).not.toBeDisplayed();
 });
 
 Then('the port result {string} should be displayed', async (port: string) => {
-    const result = AddPortPage.portResult(port);
-    await AddPortPage.scrollToElement(result, 10000);
+    const result = AddPortPage.searchResult(port);
+    await result.waitForExist({ timeout: 10000 });
+    await AddPortPage.scrollToElement(result);
     await expect(result).toBeDisplayed();
 });
 
 When('I select the port result {string}', async (port: string) => {
-    await AddPortPage.portResult(port).click();
+    await AddPortPage.searchResult(port).click();
 });
 
 Then('the port search field should contain {string}', async (value: string) => {
@@ -82,8 +83,11 @@ When(
 When(
     'I choose {string} as the {portDirection} port',
     async (port: string, direction: PortDirection) => {
-        await portPage(direction).portOption(port).click();
-        await portPage(direction).continueToNextStep();
+        if (direction === 'departure') {
+            await iosFlowNavigator.selectDeparturePort(port);
+        } else {
+            await iosFlowNavigator.selectReturnPort(port);
+        }
     },
 );
 
@@ -95,5 +99,5 @@ Then(
 );
 
 When('I choose to add another {portDirection} port', async (direction: PortDirection) => {
-    await portPage(direction).addAnotherPortButton.click();
+    await portPage(direction).addAnotherPort();
 });
