@@ -4,19 +4,42 @@ import { logStep, logError } from '../../common/logger.ts';
 export class BaseCatchRecordPage extends BasePage {
     protected pageId?: string;
 
-    get referenceNumber() {
+    protected requirePageId(): string {
         if (!this.pageId) throw new Error('pageId not defined');
-        return this.selector(`CatchRecord.${this.pageId}.referenceNumber`);
+        return this.pageId;
+    }
+
+    get referenceNumber() {
+        return this.selector(`CatchRecord.${this.requirePageId()}.referenceNumber`);
     }
 
     get heading() {
-        if (!this.pageId) throw new Error('pageId not defined');
-        return this.selector(`CatchRecord.${this.pageId}.heading`);
+        return this.selector(`CatchRecord.${this.requirePageId()}.heading`);
     }
 
     get saveContinueButton() {
-        if (!this.pageId) throw new Error('pageId not defined');
-        return this.selector(`CatchRecord.${this.pageId}.saveContinue`);
+        return this.selector(`CatchRecord.${this.requirePageId()}.saveContinue`);
+    }
+
+    get radioGroup() {
+        return this.selector(`CatchRecord.${this.requirePageId()}.radioGroup`);
+    }
+
+    radioOption(option: 'yes' | 'no') {
+        return this.selector(`CatchRecord.${this.requirePageId()}.option.${option}`);
+    }
+
+    get yesOption() {
+        return this.radioOption('yes');
+    }
+
+    get noOption() {
+        return this.radioOption('no');
+    }
+
+    async selectYesNo(option: 'yes' | 'no') {
+        logStep(`selectYesNo option=${option}`);
+        await this.radioOption(option).click();
     }
 
     async continueToNextStep() {

@@ -11,7 +11,7 @@ export class SignInPage extends BasePage {
     }
 
     get emailField() {
-        return $('//XCUIElementTypeTextField[@name="SignIn.emailField"]');
+        return this.textField('SignIn.emailField');
     }
 
     get emailError() {

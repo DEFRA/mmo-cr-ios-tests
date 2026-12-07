@@ -75,26 +75,26 @@ Then('I should see the area search field', async () => {
 });
 
 When('I search for the area {string}', async (term: string) => {
-    await CatchLocationManualEntryPage.searchForArea(term);
+    await CatchLocationManualEntryPage.enterSearch(term);
 });
 
 Then('the area result {string} should be displayed', async (area: string) => {
-    const result = CatchLocationManualEntryPage.areaResult(area);
+    const result = CatchLocationManualEntryPage.searchResult(area);
     await result.waitForExist({ timeout: 10000 });
     await CatchLocationManualEntryPage.scrollToElementIfExisting(result);
     await expect(result).toBeDisplayed();
 });
 
 When('I select the area result {string}', async (area: string) => {
-    await CatchLocationManualEntryPage.areaResult(area).click();
+    await CatchLocationManualEntryPage.searchResult(area).click();
 });
 
 When('I select the area {string} from the suggestions', async (area: string) => {
-    await CatchLocationManualEntryPage.selectArea(area);
+    await CatchLocationManualEntryPage.selectFromSearch(area);
 });
 
 When('I select the area {string} by searching for {string}', async (area: string, term: string) => {
-    await CatchLocationManualEntryPage.selectArea(area, term);
+    await CatchLocationManualEntryPage.selectFromSearch(area, term);
 });
 
 Then('the area search field should contain {string}', async (value: string) => {

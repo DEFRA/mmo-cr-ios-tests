@@ -48,24 +48,23 @@ export class CatchLocationPage extends BaseCatchRecordPage {
         return pins.length;
     }
 
-    async zoomOut() {
-        logStep('zoomOut');
+    private async pinchMap(scale: number, velocity: number) {
         await this.map.waitForDisplayed({ timeout: 10000 });
         await browser.execute('mobile: pinch', {
             elementId: await this.map.elementId,
-            scale: 0.5,
-            velocity: -1,
+            scale,
+            velocity,
         });
+    }
+
+    async zoomOut() {
+        logStep('zoomOut');
+        await this.pinchMap(0.5, -1);
     }
 
     async zoomIn() {
         logStep('zoomIn');
-        await this.map.waitForDisplayed({ timeout: 10000 });
-        await browser.execute('mobile: pinch', {
-            elementId: await this.map.elementId,
-            scale: 2,
-            velocity: 1,
-        });
+        await this.pinchMap(2, 1);
     }
 
     async selectArea(area: string) {

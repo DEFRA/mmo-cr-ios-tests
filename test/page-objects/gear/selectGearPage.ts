@@ -29,8 +29,8 @@ export class SelectGearPage extends BaseCatchRecordPage {
     }
 
     gearVariableField(gearCode: string, variableName: string) {
-        return $(
-            `//XCUIElementTypeTextField[@name="CatchRecord.selectGear.variable.${gearCode.toLowerCase()}.${variableName}"]`,
+        return this.textField(
+            `CatchRecord.selectGear.variable.${gearCode.toLowerCase()}.${variableName}`,
         );
     }
 

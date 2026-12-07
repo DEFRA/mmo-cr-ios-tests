@@ -52,9 +52,9 @@ Then(
     'the first trip should show vessel {string}, status {string} and created by {string}',
     async (vessel: string, tripStatus: string, createdBy: string) => {
         await expect(HomePage.tableRowDate(0)).toBeDisplayed();
-        await expect(HomePage.tableRowVessel(0, vessel)).toBeDisplayed();
-        await expect(HomePage.tableRowStatus(0, tripStatus)).toBeDisplayed();
-        await expect(HomePage.tableRowCreatedBy(0, createdBy)).toBeDisplayed();
+        await expect(HomePage.tableRowText(0, vessel)).toBeDisplayed();
+        await expect(HomePage.tableRowText(0, tripStatus)).toBeDisplayed();
+        await expect(HomePage.tableRowText(0, createdBy)).toBeDisplayed();
     },
 );
 

@@ -5,11 +5,7 @@ export class NewCatchRecordPage extends BaseCatchRecordPage {
     protected override pageId = 'draftAction';
 
     get questionText() {
-        return $('~What do you want to do with your draft record?');
-    }
-
-    get radioGroup() {
-        return $('~CatchRecord.draftAction.radioGroup');
+        return this.selector('What do you want to do with your draft record?');
     }
 
     get completeThisRecordOption() {

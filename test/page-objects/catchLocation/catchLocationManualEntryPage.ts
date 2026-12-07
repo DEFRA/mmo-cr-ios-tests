@@ -1,40 +1,16 @@
-import { BaseCatchRecordPage } from '../base/baseCatchRecordPage.ts';
-import { logStep } from '../../common/logger.ts';
+import { SearchDropdownPage } from '../base/searchDropdownPage.ts';
 
-export class CatchLocationManualEntryPage extends BaseCatchRecordPage {
+export class CatchLocationManualEntryPage extends SearchDropdownPage {
     protected override pageId = 'catchLocationManualEntry';
 
     get description() {
-        return $('~Enter the statistical sub area where most of your catch was caught using Pots');
-    }
-
-    get searchField() {
-        return $(
-            '//XCUIElementTypeTextField[@placeholderValue="Type to search (minimum 2 characters)"]',
+        return this.selector(
+            'Enter the statistical sub area where most of your catch was caught using Pots',
         );
-    }
-    areaResult(code: string) {
-        return $(`~SearchDropdownField.result.${code}`);
     }
 
     get validationError() {
-        return $('~Select a statistical subrectangle');
-    }
-
-    async searchForArea(term: string) {
-        logStep('searchForArea');
-        await this.searchField.setValue(term);
-    }
-
-    async searchAndSelectArea(searchTerm: string, code: string) {
-        logStep(`Searching for ${searchTerm} and selecting area ${code}`);
-        await this.searchAndSelect(this.searchField, searchTerm, this.areaResult(code));
-    }
-
-    async selectArea(code: string, searchTerm?: string) {
-        logStep('selectArea');
-        const term = searchTerm || code.substring(0, 2);
-        await this.searchAndSelectArea(term, code);
+        return this.selector('Select a statistical subrectangle');
     }
 }
 

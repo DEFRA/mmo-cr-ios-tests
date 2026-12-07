@@ -1,132 +1,147 @@
 import { BaseCatchRecordPage } from '../base/baseCatchRecordPage.ts';
 import { logStep } from '../../common/logger.ts';
 
+type WeightKind = 'weightAbove' | 'weightBelow' | 'weightDiscarded';
+type AdditionalWeightKind = 'Below' | 'Discarded';
+
 export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
     protected override pageId = 'recordSpeciesWeights';
 
     get description() {
-        return $(
-            '~Select all the species you caught, with or without catch limits. Then enter estimated live weights. Landed weights can be converted to live weights by multiplying them by a conversion factor.',
+        return this.selector(
+            'Select all the species you caught, with or without catch limits. Then enter estimated live weights. Landed weights can be converted to live weights by multiplying them by a conversion factor.',
         );
     }
 
     speciesOption(speciesName: string) {
-        return $(`~CatchRecord.recordSpeciesWeights.option.${speciesName.toLowerCase()}`);
+        return this.selector(
+            `CatchRecord.recordSpeciesWeights.option.${speciesName.toLowerCase()}`,
+        );
     }
 
     errorSummaryItem(index: number) {
-        return $(`~CatchRecord.recordSpeciesWeights.errorSummary.item.${String(index)}`);
+        return this.selector(`CatchRecord.recordSpeciesWeights.errorSummary.item.${String(index)}`);
+    }
+
+    private weightField(kind: WeightKind, speciesName: string) {
+        return this.textField(
+            `CatchRecord.recordSpeciesWeights.${kind}.${speciesName.toLowerCase()}`,
+        );
+    }
+
+    private weightError(kind: WeightKind, speciesName: string) {
+        return $(
+            `(//XCUIElementTypeStaticText[@name="CatchRecord.recordSpeciesWeights.${kind}.${speciesName.toLowerCase()}"])[2]`,
+        );
+    }
+
+    private toggleAdditionalWeightButton(
+        action: 'add' | 'remove',
+        kind: AdditionalWeightKind,
+        speciesName: string,
+    ) {
+        return this.selector(
+            `CatchRecord.recordSpeciesWeights.${action}${kind}.${speciesName.toLowerCase()}`,
+        );
     }
 
     weightAboveField(speciesName: string) {
-        return $(
-            `//XCUIElementTypeTextField[@name="CatchRecord.recordSpeciesWeights.weightAbove.${speciesName.toLowerCase()}"]`,
-        );
+        return this.weightField('weightAbove', speciesName);
     }
 
     weightAboveError(speciesName: string) {
-        return $(
-            `(//XCUIElementTypeStaticText[@name="CatchRecord.recordSpeciesWeights.weightAbove.${speciesName.toLowerCase()}"])[2]`,
-        );
-    }
-
-    weightBelowError(speciesName: string) {
-        return $(
-            `(//XCUIElementTypeStaticText[@name="CatchRecord.recordSpeciesWeights.weightBelow.${speciesName.toLowerCase()}"])[2]`,
-        );
-    }
-
-    weightDiscardedError(speciesName: string) {
-        return $(
-            `(//XCUIElementTypeStaticText[@name="CatchRecord.recordSpeciesWeights.weightDiscarded.${speciesName.toLowerCase()}"])[2]`,
-        );
-    }
-
-    addWeightBelowButton(speciesName: string) {
-        return $(`~CatchRecord.recordSpeciesWeights.addBelow.${speciesName.toLowerCase()}`);
+        return this.weightError('weightAbove', speciesName);
     }
 
     weightBelowField(speciesName: string) {
-        return $(
-            `//XCUIElementTypeTextField[@name="CatchRecord.recordSpeciesWeights.weightBelow.${speciesName.toLowerCase()}"]`,
-        );
+        return this.weightField('weightBelow', speciesName);
     }
 
-    removeWeightBelowButton(speciesName: string) {
-        return $(`~CatchRecord.recordSpeciesWeights.removeBelow.${speciesName.toLowerCase()}`);
-    }
-
-    addWeightDiscardedButton(speciesName: string) {
-        return $(`~CatchRecord.recordSpeciesWeights.addDiscarded.${speciesName.toLowerCase()}`);
+    weightBelowError(speciesName: string) {
+        return this.weightError('weightBelow', speciesName);
     }
 
     weightDiscardedField(speciesName: string) {
-        return $(
-            `//XCUIElementTypeTextField[@name="CatchRecord.recordSpeciesWeights.weightDiscarded.${speciesName.toLowerCase()}"]`,
-        );
+        return this.weightField('weightDiscarded', speciesName);
+    }
+
+    weightDiscardedError(speciesName: string) {
+        return this.weightError('weightDiscarded', speciesName);
+    }
+
+    addWeightBelowButton(speciesName: string) {
+        return this.toggleAdditionalWeightButton('add', 'Below', speciesName);
+    }
+
+    removeWeightBelowButton(speciesName: string) {
+        return this.toggleAdditionalWeightButton('remove', 'Below', speciesName);
+    }
+
+    addWeightDiscardedButton(speciesName: string) {
+        return this.toggleAdditionalWeightButton('add', 'Discarded', speciesName);
     }
 
     removeWeightDiscardedButton(speciesName: string) {
-        return $(`~CatchRecord.recordSpeciesWeights.removeDiscarded.${speciesName.toLowerCase()}`);
+        return this.toggleAdditionalWeightButton('remove', 'Discarded', speciesName);
     }
 
     get validationError() {
-        return $('~CatchRecord.recordSpeciesWeights.selectionError');
+        return this.selector('CatchRecord.recordSpeciesWeights.selectionError');
     }
 
     get addSpeciesButton() {
-        return $('~CatchRecord.recordSpeciesWeights.addSpecies');
+        return this.selector('CatchRecord.recordSpeciesWeights.addSpecies');
     }
 
     get removeSpeciesButton() {
-        return $('~CatchRecord.recordSpeciesWeights.removeSpecies');
+        return this.selector('CatchRecord.recordSpeciesWeights.removeSpecies');
     }
-    async enterWeight(speciesName: string, value: string) {
-        logStep(
-            `[${this.constructor.name}] enterWeight with species: ${speciesName} and weight: ${value}`,
+
+    private async scrollAndFill(field: ReturnType<typeof $>, value: string) {
+        await this.scrollToElementIfExisting(field);
+        await field.waitForDisplayed({ timeout: 10000 });
+        await field.setValue(value);
+    }
+
+    private async enterAdditionalWeight(
+        kind: AdditionalWeightKind,
+        speciesName: string,
+        value: string,
+    ) {
+        logStep(`enterWeight${kind} species=${speciesName} weight=${value}`);
+        await this.scrollAndClickIfExisting(
+            this.toggleAdditionalWeightButton('add', kind, speciesName),
         );
+        const fieldKind: WeightKind = kind === 'Below' ? 'weightBelow' : 'weightDiscarded';
+        await this.scrollAndFill(this.weightField(fieldKind, speciesName), value);
+    }
+
+    async enterWeight(speciesName: string, value: string) {
+        logStep(`enterWeight species=${speciesName} weight=${value}`);
         const option = this.speciesOption(speciesName);
         await this.scrollToElementIfExisting(option);
         await option.waitForDisplayed({ timeout: 10000 });
         if (!(await option.isSelected())) {
             await option.click();
         }
-
-        const field = this.weightAboveField(speciesName);
-        await this.scrollToElementIfExisting(field);
-        await field.waitForDisplayed({ timeout: 10000 });
-        await field.setValue(value);
+        await this.scrollAndFill(this.weightAboveField(speciesName), value);
     }
 
     async enterWeightBelowMin(speciesName: string, value: string) {
-        logStep(
-            `[${this.constructor.name}] enterWeightBelowMin with species: ${speciesName} and weight: ${value}`,
-        );
-        await this.scrollAndClickIfExisting(this.addWeightBelowButton(speciesName));
-        const field = this.weightBelowField(speciesName);
-        await this.scrollToElementIfExisting(field);
-        await field.waitForDisplayed({ timeout: 10000 });
-        await field.setValue(value);
+        await this.enterAdditionalWeight('Below', speciesName, value);
     }
 
     async removeWeightBelowMin(speciesName: string) {
-        logStep(`[${this.constructor.name}] removeWeightBelowMin with species: ${speciesName}`);
+        logStep(`removeWeightBelowMin species=${speciesName}`);
         await this.scrollAndClickIfExisting(this.removeWeightBelowButton(speciesName));
     }
 
     async enterWeightDiscarded(speciesName: string, value: string) {
-        logStep(
-            `[${this.constructor.name}] enterWeightDiscarded with species: ${speciesName} and weight: ${value}`,
-        );
-        await this.scrollAndClickIfExisting(this.addWeightDiscardedButton(speciesName));
-        const field = this.weightDiscardedField(speciesName);
-        await this.scrollToElementIfExisting(field);
-        await field.waitForDisplayed({ timeout: 10000 });
-        await field.setValue(value);
+        await this.enterAdditionalWeight('Discarded', speciesName, value);
     }
 
     async removeWeightDiscarded(speciesName: string) {
-        logStep(`[${this.constructor.name}] removeWeightDiscarded with species: ${speciesName}`);
+        logStep(`removeWeightDiscarded species=${speciesName}`);
         await this.scrollAndClickIfExisting(this.removeWeightDiscardedButton(speciesName));
     }
 

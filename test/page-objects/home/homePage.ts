@@ -74,21 +74,9 @@ export class HomePage extends BasePage {
         return $(`~Home.table.row.${String(rowIndex)}.date`);
     }
 
-    tableRowVessel(rowIndex: number, vessel: string) {
+    tableRowText(rowIndex: number, text: string) {
         return $(
-            `(//XCUIElementTypeStaticText[@name="${vessel}" and @value="${vessel}"])[${String(rowIndex + 1)}]`,
-        );
-    }
-
-    tableRowStatus(rowIndex: number, status: string) {
-        return $(
-            `(//XCUIElementTypeStaticText[@name="${status}" and @value="${status}"])[${String(rowIndex + 1)}]`,
-        );
-    }
-
-    tableRowCreatedBy(rowIndex: number, createdBy: string) {
-        return $(
-            `(//XCUIElementTypeStaticText[@name="${createdBy}" and @value="${createdBy}"])[${String(rowIndex + 1)}]`,
+            `(//XCUIElementTypeStaticText[@name="${text}" and @value="${text}"])[${String(rowIndex + 1)}]`,
         );
     }
 

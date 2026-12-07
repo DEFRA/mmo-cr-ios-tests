@@ -5,7 +5,7 @@ export class CheckYourAnswersPage extends BaseCatchRecordPage {
     protected override pageId = 'checkYourAnswers';
 
     get tripSection() {
-        return $('~CatchRecord.checkYourAnswers.section.trip');
+        return this.selector('CatchRecord.checkYourAnswers.section.trip');
     }
 
     get gearSection() {
@@ -18,84 +18,50 @@ export class CheckYourAnswersPage extends BaseCatchRecordPage {
         return $('-ios predicate string:name == "Species"');
     }
 
-    vesselValue(value: string) {
+    summaryValue(value: string) {
         return this.selector(value);
     }
 
-    departurePortValue(value: string) {
-        return this.selector(value);
-    }
-
-    returnPortValue(value: string) {
-        return this.selector(value);
-    }
-
-    statisticalAreaValue(value: string) {
-        return this.selector(value);
-    }
-
-    gearNameValue(value: string) {
-        return this.selector(value);
-    }
-
-    meshSizeValue(value: string) {
-        return this.selector(value);
-    }
-
-    gearVariableValue(value: string) {
-        return this.selector(value);
-    }
-
-    speciesNameValue(value: string) {
-        return this.selector(value);
-    }
-
-    weightAboveValue(value: string) {
-        return this.selector(`${value} kg`);
-    }
-
-    weightBelowValue(value: string) {
-        return this.selector(`${value} kg`);
-    }
-
-    weightDiscardedValue(value: string) {
+    weightValue(value: string) {
         return this.selector(`${value} kg`);
     }
 
     get weightAboveLabel() {
-        return $('~Weight above minimum size retained');
+        return this.selector('Weight above minimum size retained');
     }
 
     get weightBelowLabel() {
-        return $('~Weight below minimum size retained');
+        return this.selector('Weight below minimum size retained');
     }
 
     get weightDiscardedLabel() {
-        return $('~Weight legally discarded');
+        return this.selector('Weight legally discarded');
     }
 
     get declarationNotice() {
-        return $('~CatchRecord.checkYourAnswers.declaration.notice');
+        return this.selector('CatchRecord.checkYourAnswers.declaration.notice');
     }
 
     get declarationStatement() {
-        return $("~By submitting your catch record, you're confirming");
+        return this.selector("By submitting your catch record, you're confirming");
     }
 
     get landedWeightAccuracyText() {
-        return $('~The weight of fish you have landed is accurate');
+        return this.selector('The weight of fish you have landed is accurate');
     }
 
     get permittedToleranceText() {
-        return $('~This is within permitted tolerance levels');
+        return this.selector('This is within permitted tolerance levels');
     }
 
     get inaccurateRecordingActionText() {
-        return $('~Fishing authorities may take action in respect of inaccurate catch recording');
+        return this.selector(
+            'Fishing authorities may take action in respect of inaccurate catch recording',
+        );
     }
 
     get acceptAndSubmitButton() {
-        return $('~CatchRecord.checkYourAnswers.accept');
+        return this.selector('CatchRecord.checkYourAnswers.accept');
     }
 
     async acceptAndSubmit() {
@@ -105,15 +71,15 @@ export class CheckYourAnswersPage extends BaseCatchRecordPage {
     }
 
     get changeTripVesselButton() {
-        return $('~CatchRecord.checkYourAnswers.change.trip.vessel');
+        return this.selector('CatchRecord.checkYourAnswers.change.trip.vessel');
     }
 
     get changeDeparturePortButton() {
-        return $('~CatchRecord.checkYourAnswers.change.trip.departurePort');
+        return this.selector('CatchRecord.checkYourAnswers.change.trip.departurePort');
     }
 
     get changeReturnPortButton() {
-        return $('~CatchRecord.checkYourAnswers.change.trip.returnPort');
+        return this.selector('CatchRecord.checkYourAnswers.change.trip.returnPort');
     }
 
     get changeStatisticalAreaButton() {
@@ -148,50 +114,6 @@ export class CheckYourAnswersPage extends BaseCatchRecordPage {
         return $(
             '-ios predicate string:name CONTAINS ".speciesCaught." AND name ENDSWITH ".above"',
         );
-    }
-    async changeTripVessel() {
-        logStep('changeTripVessel');
-        await this.changeTripVesselButton.click();
-    }
-
-    async changeDeparturePort() {
-        logStep('changeDeparturePort');
-        await this.changeDeparturePortButton.click();
-    }
-
-    async changeReturnPort() {
-        logStep('changeReturnPort');
-        await this.changeReturnPortButton.click();
-    }
-
-    async changeStatisticalArea() {
-        logStep('changeStatisticalArea');
-        await this.changeStatisticalAreaButton.click();
-    }
-
-    async changeGearName() {
-        logStep('changeGearName');
-        await this.changeGearNameButton.click();
-    }
-
-    async changeMeshSize() {
-        logStep('changeMeshSize');
-        await this.changeMeshSizeButton.click();
-    }
-
-    async changeGearVariable(varName: string) {
-        logStep('changeGearVariable');
-        await this.changeGearVariableButton(varName).click();
-    }
-
-    async changeSpeciesName() {
-        logStep('changeSpeciesName');
-        await this.changeSpeciesNameButton.click();
-    }
-
-    async changeWeightAbove() {
-        logStep('changeWeightAbove');
-        await this.changeWeightAboveButton.click();
     }
 }
 

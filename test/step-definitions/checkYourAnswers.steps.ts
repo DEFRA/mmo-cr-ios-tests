@@ -6,46 +6,31 @@ import SubmissionSuccessPage from '../page-objects/submission/submissionSuccessP
 type Answer = 'yes' | 'no';
 
 const answerValues: Record<string, (value: string) => ReturnType<typeof $>> = {
-    vessel: (value) => CheckYourAnswersPage.vesselValue(value),
-    'departure port': (value) => CheckYourAnswersPage.departurePortValue(value),
-    'return port': (value) => CheckYourAnswersPage.returnPortValue(value),
-    'statistical area': (value) => CheckYourAnswersPage.statisticalAreaValue(value),
-    'gear name': (value) => CheckYourAnswersPage.gearNameValue(value),
-    'mesh size': (value) => CheckYourAnswersPage.meshSizeValue(value),
-    'gear variable': (value) => CheckYourAnswersPage.gearVariableValue(value),
-    'species name': (value) => CheckYourAnswersPage.speciesNameValue(value),
-    'weight above': (value) => CheckYourAnswersPage.weightAboveValue(value),
+    vessel: (value) => CheckYourAnswersPage.summaryValue(value),
+    'departure port': (value) => CheckYourAnswersPage.summaryValue(value),
+    'return port': (value) => CheckYourAnswersPage.summaryValue(value),
+    'statistical area': (value) => CheckYourAnswersPage.summaryValue(value),
+    'gear name': (value) => CheckYourAnswersPage.summaryValue(value),
+    'mesh size': (value) => CheckYourAnswersPage.summaryValue(value),
+    'gear variable': (value) => CheckYourAnswersPage.summaryValue(value),
+    'species name': (value) => CheckYourAnswersPage.summaryValue(value),
+    'weight above': (value) => CheckYourAnswersPage.weightValue(value),
 };
 
-const changeLinks: Record<
-    string,
-    { button: () => ReturnType<typeof $>; change: () => Promise<void> }
-> = {
-    vessel: {
-        button: () => CheckYourAnswersPage.changeTripVesselButton,
-        change: () => CheckYourAnswersPage.changeTripVessel(),
-    },
-    'statistical area': {
-        button: () => CheckYourAnswersPage.changeStatisticalAreaButton,
-        change: () => CheckYourAnswersPage.changeStatisticalArea(),
-    },
-    'gear name': {
-        button: () => CheckYourAnswersPage.changeGearNameButton,
-        change: () => CheckYourAnswersPage.changeGearName(),
-    },
-    'species name': {
-        button: () => CheckYourAnswersPage.changeSpeciesNameButton,
-        change: () => CheckYourAnswersPage.changeSpeciesName(),
-    },
+const changeButtons: Record<string, () => ReturnType<typeof $>> = {
+    vessel: () => CheckYourAnswersPage.changeTripVesselButton,
+    'statistical area': () => CheckYourAnswersPage.changeStatisticalAreaButton,
+    'gear name': () => CheckYourAnswersPage.changeGearNameButton,
+    'species name': () => CheckYourAnswersPage.changeSpeciesNameButton,
 };
 
 Given('I have answered {answer} to the landing storage question', async (answer: Answer) => {
-    await LandingStoragePage.selectLandingStorage(answer);
+    await LandingStoragePage.selectYesNo(answer);
     await LandingStoragePage.continueToNextStep();
 });
 
 When('I answer {answer} to the landing storage question', async (answer: Answer) => {
-    await LandingStoragePage.selectLandingStorage(answer);
+    await LandingStoragePage.selectYesNo(answer);
 });
 
 Then('I should see the trip, gear and species caught sections', async () => {
@@ -83,14 +68,15 @@ Then('I should see the submission declaration and accept and submit button', asy
 });
 
 When('I change the {string} answer', async (answer: string) => {
-    const link = changeLinks[answer];
-    if (!link) {
+    const getButton = changeButtons[answer];
+    if (!getButton) {
         throw new Error(
-            `Unknown answer "${answer}". Expected one of: ${Object.keys(changeLinks).join(', ')}`,
+            `Unknown answer "${answer}". Expected one of: ${Object.keys(changeButtons).join(', ')}`,
         );
     }
-    await CheckYourAnswersPage.scrollToElement(link.button());
-    await link.change();
+    const button = getButton();
+    await CheckYourAnswersPage.scrollToElement(button);
+    await button.click();
 });
 
 When('I accept and submit the catch record', async () => {

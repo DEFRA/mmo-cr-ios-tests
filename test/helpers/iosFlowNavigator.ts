@@ -12,6 +12,7 @@ import SelectPortDeparturePage from '../page-objects/port/selectPortDeparturePag
 import SelectPortReturnPage from '../page-objects/port/selectPortReturnPage.ts';
 import SelectVesselPage from '../page-objects/tripDetails/selectVesselPage.ts';
 import SignInPage from '../page-objects/auth/signInPage.ts';
+import TripDateDeparturePage from '../page-objects/tripDetails/tripDateDeparturePage.ts';
 import TripTodayPage from '../page-objects/tripDetails/tripTodayPage.ts';
 import { getIosTestCredentials } from './testCredentials.ts';
 
@@ -43,23 +44,30 @@ export class IosFlowNavigator {
     async selectVessel(vessel: 'ACHILLES' | 'HERCULES') {
         logStep(`selectVessel vessel=${vessel}`);
         await SelectVesselPage.selectVessel(vessel);
+        await TripTodayPage.questionHeading.waitForDisplayed();
     }
 
     async selectTripToday(tripToday: 'yes' | 'no') {
         logStep(`selectTripToday tripToday=${tripToday}`);
-        await TripTodayPage.selectTripToday(tripToday);
+        await TripTodayPage.selectYesNo(tripToday);
+        const nextHeading =
+            tripToday === 'yes' ? AddPortPage.heading : TripDateDeparturePage.heading;
+        await nextHeading.waitForDisplayed();
     }
 
     async addPort(portName: string) {
         logStep(`addPort portName=${portName}`);
-        await AddPortPage.selectPort(portName);
+        await AddPortPage.selectFromSearch(portName);
         await AddPortPage.continueToNextStep();
     }
 
     async confirmSamePort(portName: string, option: 'yes' | 'no') {
         logStep(`confirmSamePort option=${option}`);
         await expect(ConfirmSamePortPage.headingForPort(portName)).toBeDisplayed();
-        await ConfirmSamePortPage.selectSamePort(option);
+        await ConfirmSamePortPage.selectYesNo(option);
+        const nextHeading =
+            option === 'yes' ? AddGearPage.heading : SelectPortDeparturePage.heading;
+        await nextHeading.waitForDisplayed();
     }
 
     async selectDeparturePort(portName: string) {
@@ -75,7 +83,7 @@ export class IosFlowNavigator {
     }
     async addGear(gearName: string) {
         logStep(`addGear gearName=${gearName}`);
-        await AddGearPage.selectGear(gearName);
+        await AddGearPage.selectFromSearch(gearName);
         await AddGearPage.continueToNextStep();
     }
 
@@ -101,7 +109,7 @@ export class IosFlowNavigator {
     }
     async addSpecies(species: string) {
         logStep(`addSpecies species=${species}`);
-        await AddSpeciesPage.selectSpecies(species);
+        await AddSpeciesPage.selectFromSearch(species);
         await AddSpeciesPage.continueToNextStep();
     }
 
