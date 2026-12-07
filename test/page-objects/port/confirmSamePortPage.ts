@@ -1,7 +1,7 @@
-import { BaseCatchRecordPage } from './baseCatchRecordPage.ts';
-import AddGearPage from './addGearPage.ts';
+import { BaseCatchRecordPage } from '../base/baseCatchRecordPage.ts';
+import AddGearPage from '../gear/addGearPage.ts';
 import SelectPortDeparturePage from './selectPortDeparturePage.ts';
-import { logStep } from '../common/logger.ts';
+import { logStep } from '../../common/logger.ts';
 
 export class ConfirmSamePortPage extends BaseCatchRecordPage {
     protected override pageId = 'confirmSamePort';

@@ -1,5 +1,5 @@
 import { Then, When } from '@wdio/cucumber-framework';
-import HomePage from '../page-objects/homePage.ts';
+import HomePage from '../page-objects/home/homePage.ts';
 
 Then('I should see the home page content', async () => {
     await HomePage.scrollToElement(HomePage.catchRecordsHeading);

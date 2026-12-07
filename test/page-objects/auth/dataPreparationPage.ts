@@ -1,5 +1,5 @@
-import { BasePage } from './basePage.ts';
-import { logStep } from '../common/logger.ts';
+import { BasePage } from '../base/basePage.ts';
+import { logStep } from '../../common/logger.ts';
 
 export class DataPreparationPage extends BasePage {
     get heading() {

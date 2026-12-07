@@ -1,5 +1,5 @@
 import { BasePage } from './basePage.ts';
-import { logStep, logError } from '../common/logger.ts';
+import { logStep, logError } from '../../common/logger.ts';
 
 export class BaseCatchRecordPage extends BasePage {
     protected pageId?: string;

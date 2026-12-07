@@ -1,5 +1,5 @@
-import { BaseCatchRecordPage } from './baseCatchRecordPage.ts';
-import { logStep } from '../common/logger.ts';
+import { BaseCatchRecordPage } from '../base/baseCatchRecordPage.ts';
+import { logStep } from '../../common/logger.ts';
 
 export class CatchLocationManualEntryPage extends BaseCatchRecordPage {
     protected override pageId = 'catchLocationManualEntry';

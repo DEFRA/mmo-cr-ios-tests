@@ -1,5 +1,5 @@
-import { BasePage } from './basePage.ts';
-import { logStep } from '../common/logger.ts';
+import { BasePage } from '../base/basePage.ts';
+import { logStep } from '../../common/logger.ts';
 
 export class HomePage extends BasePage {
     get catchRecordsHeading() {

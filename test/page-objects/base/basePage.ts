@@ -1,4 +1,4 @@
-import { logStep, logInfo, logWarn, logError } from '../common/logger.ts';
+import { logStep, logInfo, logWarn, logError } from '../../common/logger.ts';
 
 export class BasePage {
     protected readonly appId = process.env.IOS_BUNDLE_ID ?? 'mmo.catchrecordingdev.ios';

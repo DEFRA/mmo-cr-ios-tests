@@ -1,7 +1,7 @@
 import { type DataTable, Given, Then, When } from '@wdio/cucumber-framework';
-import CheckYourAnswersPage from '../page-objects/checkYourAnswersPage.ts';
-import LandingStoragePage from '../page-objects/landingStoragePage.ts';
-import SubmissionSuccessPage from '../page-objects/submissionSuccessPage.ts';
+import CheckYourAnswersPage from '../page-objects/submission/checkYourAnswersPage.ts';
+import LandingStoragePage from '../page-objects/species/landingStoragePage.ts';
+import SubmissionSuccessPage from '../page-objects/submission/submissionSuccessPage.ts';
 
 type Answer = 'yes' | 'no';
 

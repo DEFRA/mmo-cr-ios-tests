@@ -1,6 +1,6 @@
-import { BaseCatchRecordPage } from './baseCatchRecordPage.ts';
-import { logStep } from '../common/logger.ts';
-import AddPortPage from './addPortPage.ts';
+import { BaseCatchRecordPage } from '../base/baseCatchRecordPage.ts';
+import { logStep } from '../../common/logger.ts';
+import AddPortPage from '../port/addPortPage.ts';
 import TripDateDeparturePage from './tripDateDeparturePage.ts';
 
 export class TripTodayPage extends BaseCatchRecordPage {
