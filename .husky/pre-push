@@ -1,0 +1,11 @@
+branch=$(git rev-parse --abbrev-ref HEAD)
+
+if [ "$branch" = "main" ] || [ "$branch" = "HEAD" ]; then
+  exit 0
+fi
+
+pattern='^(feature|bugfix|hotfix|chore)/CRAR-[0-9]+-[a-z0-9-]+$'
+if ! printf '%s' "$branch" | grep -Eq "$pattern"; then
+  echo "Error: Branch '$branch' must match $pattern (e.g. feature/CRAR-285-sign-in-screen)" >&2
+  exit 1
+fi
