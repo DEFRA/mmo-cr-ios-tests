@@ -10,8 +10,7 @@ const portPage = (direction: PortDirection) =>
     direction === 'departure' ? SelectPortDeparturePage : SelectPortReturnPage;
 
 Given('I have added {string} as both the departure and return port', async (port: string) => {
-    await iosFlowNavigator.addPort(port);
-    await iosFlowNavigator.confirmSamePort(port, 'yes');
+    await iosFlowNavigator.setSamePort(port);
 });
 
 When('I add the port {string}', async (port: string) => {

@@ -13,7 +13,7 @@ const iosUdid = process.env.IOS_UDID;
 const iosBundleId = process.env.IOS_BUNDLE_ID;
 const noReset = process.env.APPIUM_NO_RESET === 'true';
 
-if (!appFile) {
+if (!appFile && !(noReset && iosBundleId)) {
     throw new Error(
         'No .ipa or .app found in ./app. Place the Record Your Catch IPA/app bundle in the ./app folder.',
     );
@@ -30,7 +30,9 @@ export const config: WebdriverIO.Config = {
             ...(iosDeviceName ? { 'appium:deviceName': iosDeviceName } : {}),
             ...(iosPlatformVersion ? { 'appium:platformVersion': iosPlatformVersion } : {}),
             ...(iosUdid ? { 'appium:udid': iosUdid } : {}),
-            'appium:app': join(appsDir, appFile),
+            ...(noReset && iosBundleId
+                ? { 'appium:bundleId': iosBundleId }
+                : { 'appium:app': join(appsDir, appFile as string) }),
             'appium:orientation': 'PORTRAIT',
             'appium:noReset': noReset,
             'appium:autoDismissAlerts': true,
@@ -44,8 +46,10 @@ export const config: WebdriverIO.Config = {
 
     onPrepare: async () => {
         cleanReports();
-        logInfo(`iOS onPrepare: Using app ${appFile}, UDID: ${iosUdid ?? 'auto'}`);
-        if (iosBundleId) {
+        logInfo(
+            `iOS onPrepare: ${noReset && iosBundleId ? `Using installed app ${iosBundleId}` : `Using app ${appFile ?? 'none'}`}, UDID: ${iosUdid ?? 'auto'}`,
+        );
+        if (!noReset && iosBundleId) {
             await uninstallIosApp(iosBundleId, iosUdid);
         }
     },

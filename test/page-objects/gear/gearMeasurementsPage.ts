@@ -9,11 +9,15 @@ export class GearMeasurementsPage extends BaseCatchRecordPage {
     }
 
     get meshSizeLabel() {
-        return this.selector('CatchRecord.gearMeasurements.field.meshSize');
+        return $(
+            '//XCUIElementTypeStaticText[starts-with(@name, "CatchRecord.gearMeasurements.field.") and (@label="Mesh size" or @name="CatchRecord.gearMeasurements.field.meshSize")]',
+        );
     }
 
     get meshSizeField() {
-        return this.textField('CatchRecord.gearMeasurements.field.meshSize');
+        return $(
+            '//XCUIElementTypeTextField[@name="CatchRecord.gearMeasurements.field.meshSize"] | //XCUIElementTypeStaticText[starts-with(@name, "CatchRecord.gearMeasurements.field.") and @label="Mesh size"]/following-sibling::XCUIElementTypeTextField[1]',
+        );
     }
     async enterMeshSize(value: string) {
         logStep('enterMeshSize');

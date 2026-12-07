@@ -1,16 +1,24 @@
 import { BaseCatchRecordPage } from '../base/baseCatchRecordPage.ts';
 import { logStep } from '../../common/logger.ts';
 
-type WeightKind = 'weightAbove' | 'weightBelow' | 'weightDiscarded';
+export type WeightKind = 'weightAbove' | 'weightBelow' | 'weightDiscarded';
 type AdditionalWeightKind = 'Below' | 'Discarded';
 
-const WEIGHT_ERROR_PREDICATES: Record<string, string> = {
-    'blank weight': 'name CONTAINS "Enter the Weight" OR name CONTAINS "Weight above minimum"',
-    'discarded higher than retained': 'name CONTAINS "must be higher"',
-    'decimal places': 'name CONTAINS "decimal" OR name CONTAINS "whole number"',
-    'more than 0kg': 'name CONTAINS "more than 0kg" OR name CONTAINS "more the 0KG"',
-    'over 10,000kg': 'name CONTAINS "10,000"',
-    'not a number': 'name CONTAINS "must be a number"',
+function containsTextPredicate(fragments: readonly string[]): string {
+    return fragments
+        .map(
+            (text) =>
+                `(name CONTAINS "${text}" OR label CONTAINS "${text}" OR value CONTAINS "${text}")`,
+        )
+        .join(' OR ');
+}
+
+const WEIGHT_ERROR_FRAGMENTS: Record<string, readonly string[]> = {
+    'blank weight': ['Enter the weight above minimum size retained'],
+    'discarded higher than retained': ['must be higher'],
+    'decimal places': ['decimal', 'whole number'],
+    'more than 0kg': ['more than 0kg'],
+    'over 10,000kg': ['10,000'],
 };
 
 export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
@@ -76,10 +84,6 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
         return this.weightField('weightAbove', speciesName);
     }
 
-    weightAboveError(speciesName: string) {
-        return this.weightError('weightAbove', speciesName);
-    }
-
     weightBelowLabel(speciesName: string) {
         return this.weightLabel('weightBelow', speciesName);
     }
@@ -88,20 +92,12 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
         return this.weightField('weightBelow', speciesName);
     }
 
-    weightBelowError(speciesName: string) {
-        return this.weightError('weightBelow', speciesName);
-    }
-
     weightDiscardedLabel(speciesName: string) {
         return this.weightLabel('weightDiscarded', speciesName);
     }
 
     weightDiscardedField(speciesName: string) {
         return this.weightField('weightDiscarded', speciesName);
-    }
-
-    weightDiscardedError(speciesName: string) {
-        return this.weightError('weightDiscarded', speciesName);
     }
 
     addWeightBelowButton(speciesName: string) {
@@ -133,17 +129,45 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
     }
 
     get removeSpeciesHeading() {
-        return $('//XCUIElementTypeStaticText[contains(@name, "Remove")]');
+        return this.selector('CatchRecord.removeSpecies.heading');
     }
 
-    weightValidationMessage(error: string) {
-        const predicate = WEIGHT_ERROR_PREDICATES[error];
-        if (!predicate) {
+    private errorSummaryMessage(fragments: readonly string[]) {
+        return $(
+            `-ios predicate string:name BEGINSWITH "CatchRecord.recordSpeciesWeights.errorSummary.item." AND (${containsTextPredicate(fragments)})`,
+        );
+    }
+
+    private async getElementText(element: ReturnType<typeof $>): Promise<string> {
+        return (
+            (await element.getText()) ||
+            (await element.getAttribute('label')) ||
+            (await element.getAttribute('value')) ||
+            ''
+        );
+    }
+
+    async assertFieldAndSummaryError(
+        kind: WeightKind,
+        speciesName: string,
+        error: string,
+    ): Promise<void> {
+        const fragments = WEIGHT_ERROR_FRAGMENTS[error];
+        if (!fragments) {
             throw new Error(
-                `Unknown weight error "${error}". Expected one of: ${Object.keys(WEIGHT_ERROR_PREDICATES).join(', ')}`,
+                `Unknown weight error "${error}". Expected one of: ${Object.keys(WEIGHT_ERROR_FRAGMENTS).join(', ')}`,
             );
         }
-        return $(`-ios predicate string:type == "XCUIElementTypeStaticText" AND (${predicate})`);
+
+        const summaryError = this.errorSummaryMessage(fragments);
+        await this.scrollToElementIfExisting(summaryError);
+        await expect(summaryError).toBeDisplayed();
+
+        const fieldError = this.weightError(kind, speciesName);
+        await this.scrollToElementIfExisting(fieldError);
+        await expect(fieldError).toBeDisplayed();
+        const fieldErrorText = await this.getElementText(fieldError);
+        expect(fragments.some((fragment) => fieldErrorText.includes(fragment))).toBe(true);
     }
 
     private async scrollAndFill(field: ReturnType<typeof $>, value: string) {
@@ -152,24 +176,62 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
         await field.setValue(value);
     }
 
+    private async openOptionalWeightField(kind: AdditionalWeightKind, speciesName: string) {
+        const fieldKind: WeightKind = kind === 'Below' ? 'weightBelow' : 'weightDiscarded';
+        const field = this.weightField(fieldKind, speciesName);
+        if (!(await field.isExisting())) {
+            const addButton = this.toggleAdditionalWeightButton('add', kind, speciesName);
+            await this.scrollToElement(addButton);
+            await addButton.click();
+        }
+        return field;
+    }
+
     private async enterAdditionalWeight(
         kind: AdditionalWeightKind,
         speciesName: string,
         value: string,
     ) {
         logStep(`enterWeight${kind} species=${speciesName} weight=${value}`);
-        await this.scrollAndClickIfExisting(
-            this.toggleAdditionalWeightButton('add', kind, speciesName),
-        );
-        const fieldKind: WeightKind = kind === 'Below' ? 'weightBelow' : 'weightDiscarded';
-        await this.scrollAndFill(this.weightField(fieldKind, speciesName), value);
+        const field = await this.openOptionalWeightField(kind, speciesName);
+        await this.scrollAndFill(field, value);
+    }
+
+    private async scrollOptionIntoView(option: ReturnType<typeof $>) {
+        await option.waitForExist({ timeout: 10000 });
+        for (let i = 0; i < 10; i++) {
+            if (await option.isDisplayed()) {
+                return;
+            }
+            const [{ y }, { height }] = await Promise.all([option.getLocation(), option.getSize()]);
+            if (y >= 120 && y + height <= 780) {
+                return;
+            }
+            await browser.execute('mobile: swipe', { direction: y < 120 ? 'down' : 'up' });
+        }
+    }
+
+    async tapSpecies(speciesName: string) {
+        logStep(`tapSpecies species=${speciesName}`);
+        const option = this.speciesOption(speciesName);
+        await this.scrollOptionIntoView(option);
+        await option.click();
+    }
+
+    async openWeightBelowMin(speciesName: string) {
+        logStep(`openWeightBelowMin species=${speciesName}`);
+        await this.openOptionalWeightField('Below', speciesName);
+    }
+
+    async openWeightDiscarded(speciesName: string) {
+        logStep(`openWeightDiscarded species=${speciesName}`);
+        await this.openOptionalWeightField('Discarded', speciesName);
     }
 
     async enterWeight(speciesName: string, value: string) {
         logStep(`enterWeight species=${speciesName} weight=${value}`);
         const option = this.speciesOption(speciesName);
-        await this.scrollToElementIfExisting(option);
-        await option.waitForDisplayed({ timeout: 10000 });
+        await this.scrollOptionIntoView(option);
         const isAlreadySelected =
             (await option.isSelected()) || (await option.getAttribute('value')) === '1';
         if (!isAlreadySelected) {
@@ -201,7 +263,9 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
     }
 
     async removeSpecies() {
-        await this.scrollAndClickIfExisting(this.removeSpeciesButton);
+        logStep('removeSpecies');
+        await this.scrollToElement(this.removeSpeciesButton);
+        await this.removeSpeciesButton.click();
     }
 }
 

@@ -1,6 +1,40 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import iosFlowNavigator from '../helpers/iosFlowNavigator.ts';
-import RecordSpeciesWeightsPage from '../page-objects/species/recordSpeciesWeightsPage.ts';
+import RecordSpeciesWeightsPage, {
+    type WeightKind,
+} from '../page-objects/species/recordSpeciesWeightsPage.ts';
+
+const weightFieldGetters: Record<string, (species: string) => ReturnType<typeof $>> = {
+    'weight above minimum size': (species) => RecordSpeciesWeightsPage.weightAboveField(species),
+    'weight below minimum size': (species) => RecordSpeciesWeightsPage.weightBelowField(species),
+    'legally discarded weight': (species) => RecordSpeciesWeightsPage.weightDiscardedField(species),
+};
+
+const weightFieldKinds: Record<string, WeightKind> = {
+    'weight above minimum size': 'weightAbove',
+    'weight below minimum size': 'weightBelow',
+    'legally discarded weight': 'weightDiscarded',
+};
+
+function getWeightField(fieldName: string, species: string) {
+    const getter = weightFieldGetters[fieldName];
+    if (!getter) {
+        throw new Error(
+            `Unknown weight field "${fieldName}". Expected one of: ${Object.keys(weightFieldGetters).join(', ')}`,
+        );
+    }
+    return getter(species);
+}
+
+function getWeightFieldKind(fieldName: string): WeightKind {
+    const kind = weightFieldKinds[fieldName];
+    if (!kind) {
+        throw new Error(
+            `Unknown weight field "${fieldName}". Expected one of: ${Object.keys(weightFieldKinds).join(', ')}`,
+        );
+    }
+    return kind;
+}
 
 Given('I have added the species {string}', async (species: string) => {
     await iosFlowNavigator.addSpecies(species);
@@ -19,15 +53,21 @@ Given(
 
 Then('I should see the weights description and the species {string}', async (species: string) => {
     await expect(RecordSpeciesWeightsPage.description).toBeDisplayed();
-    await expect(RecordSpeciesWeightsPage.speciesOption(species)).toBeDisplayed();
+    const option = RecordSpeciesWeightsPage.speciesOption(species);
+    await RecordSpeciesWeightsPage.scrollToElementIfExisting(option);
+    await expect(option).toBeDisplayed();
 });
 
 When('I tap the species {string}', async (species: string) => {
-    await RecordSpeciesWeightsPage.speciesOption(species).click();
+    await RecordSpeciesWeightsPage.tapSpecies(species);
 });
 
 When('I enter a weight of {string} for {string}', async (weight: string, species: string) => {
     await RecordSpeciesWeightsPage.enterWeight(species, weight);
+});
+
+When('I choose to add weight below minimum size for {string}', async (species: string) => {
+    await RecordSpeciesWeightsPage.openWeightBelowMin(species);
 });
 
 When(
@@ -37,6 +77,10 @@ When(
     },
 );
 
+When('I choose to add legally discarded weight for {string}', async (species: string) => {
+    await RecordSpeciesWeightsPage.openWeightDiscarded(species);
+});
+
 When(
     'I enter a legally discarded weight of {string} for {string}',
     async (weight: string, species: string) => {
@@ -45,32 +89,27 @@ When(
 );
 
 Then(
-    'the weight above minimum size for {string} should be {string}',
-    async (species: string, weight: string) => {
-        await expect(RecordSpeciesWeightsPage.weightAboveField(species)).toHaveAttribute(
-            'value',
-            weight,
-        );
+    'the {string} field for {string} should be displayed',
+    async (fieldName: string, species: string) => {
+        const field = getWeightField(fieldName, species);
+        await RecordSpeciesWeightsPage.scrollToElement(field);
+        await expect(field).toBeDisplayed();
     },
 );
 
 Then(
-    'the weight below minimum size for {string} should be {string}',
-    async (species: string, weight: string) => {
-        await expect(RecordSpeciesWeightsPage.weightBelowField(species)).toHaveAttribute(
-            'value',
-            weight,
-        );
+    'the {string} field for {string} should not be displayed',
+    async (fieldName: string, species: string) => {
+        await expect(getWeightField(fieldName, species)).not.toBeDisplayed();
     },
 );
 
 Then(
-    'the legally discarded weight for {string} should be {string}',
-    async (species: string, weight: string) => {
-        await expect(RecordSpeciesWeightsPage.weightDiscardedField(species)).toHaveAttribute(
-            'value',
-            weight,
-        );
+    'the {weightField} for {string} should be {string}',
+    async (fieldName: string, species: string, weight: string) => {
+        const field = getWeightField(fieldName, species);
+        await RecordSpeciesWeightsPage.scrollToElementIfExisting(field);
+        await expect(field).toHaveAttribute('value', weight);
     },
 );
 
@@ -88,6 +127,13 @@ Then('I should see the remove species page', async () => {
     await expect(removeHeading).toBeDisplayed();
 });
 
-Then('I should see the {string} weight error', async (error: string) => {
-    await expect(RecordSpeciesWeightsPage.weightValidationMessage(error)).toBeDisplayed();
-});
+Then(
+    'I should see the {string} error for {weightField} of {string}',
+    async (error: string, fieldName: string, species: string) => {
+        await RecordSpeciesWeightsPage.assertFieldAndSummaryError(
+            getWeightFieldKind(fieldName),
+            species,
+            error,
+        );
+    },
+);

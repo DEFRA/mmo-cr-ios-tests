@@ -15,8 +15,7 @@ When('I add the gear {string}', async (gear: string) => {
 Given(
     'I have added the gear {string} with a mesh size of {string}',
     async (gear: string, meshSize: string) => {
-        await iosFlowNavigator.addGear(gear);
-        await iosFlowNavigator.enterGearMeasurements(meshSize);
+        await iosFlowNavigator.addGearWithMeshSize(gear, meshSize);
     },
 );
 

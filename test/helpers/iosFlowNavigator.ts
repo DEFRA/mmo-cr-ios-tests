@@ -51,12 +51,34 @@ export class IosFlowNavigator {
         await TripTodayPage.questionHeading.waitForDisplayed();
     }
 
+    private async waitForAnyHeading(
+        headings: ReturnType<typeof $>[],
+        timeoutMsg: string,
+    ): Promise<void> {
+        await driver.waitUntil(
+            async () => {
+                for (const heading of headings) {
+                    if (await heading.isDisplayed()) {
+                        return true;
+                    }
+                }
+                return false;
+            },
+            { timeoutMsg },
+        );
+    }
+
     async selectTripToday(tripToday: 'yes' | 'no') {
         logStep(`selectTripToday tripToday=${tripToday}`);
         await TripTodayPage.selectYesNo(tripToday);
-        const nextHeading =
-            tripToday === 'yes' ? AddPortPage.heading : TripDateDeparturePage.heading;
-        await nextHeading.waitForDisplayed();
+        if (tripToday === 'no') {
+            await TripDateDeparturePage.heading.waitForDisplayed();
+            return;
+        }
+        await this.waitForAnyHeading(
+            [AddPortPage.heading, SelectPortDeparturePage.heading],
+            'Neither AddPortPage nor SelectPortDeparturePage appeared.',
+        );
     }
 
     async addPort(portName: string) {
@@ -69,9 +91,31 @@ export class IosFlowNavigator {
         logStep(`confirmSamePort option=${option}`);
         await expect(ConfirmSamePortPage.headingForPort(portName)).toBeDisplayed();
         await ConfirmSamePortPage.selectYesNo(option);
-        const nextHeading =
-            option === 'yes' ? AddGearPage.heading : SelectPortDeparturePage.heading;
-        await nextHeading.waitForDisplayed();
+        if (option === 'no') {
+            await SelectPortDeparturePage.heading.waitForDisplayed();
+            return;
+        }
+        await this.waitForAnyHeading(
+            [AddGearPage.heading, SelectGearPage.heading],
+            'Neither AddGearPage nor SelectGearPage appeared.',
+        );
+    }
+
+    async setSamePort(portName: string) {
+        logStep(`setSamePort portName=${portName}`);
+        if (await AddPortPage.heading.isDisplayed()) {
+            await this.addPort(portName);
+            await this.confirmSamePort(portName, 'yes');
+            return;
+        }
+        await SelectPortDeparturePage.heading.waitForDisplayed();
+        await this.selectDeparturePort(portName);
+        await SelectPortReturnPage.heading.waitForDisplayed();
+        await this.selectReturnPort(portName);
+        await this.waitForAnyHeading(
+            [AddGearPage.heading, SelectGearPage.heading],
+            'Neither AddGearPage nor SelectGearPage appeared.',
+        );
     }
 
     private async selectOrAddPort(page: SelectPortPage, portName: string) {
@@ -94,6 +138,20 @@ export class IosFlowNavigator {
         logStep(`selectReturnPort portName=${portName}`);
         await this.selectOrAddPort(SelectPortReturnPage, portName);
     }
+    async addGearWithMeshSize(gearName: string, meshSize: string) {
+        logStep(`addGearWithMeshSize gearName=${gearName} meshSize=${meshSize}`);
+        if (await SelectGearPage.heading.isDisplayed()) {
+            const existingGear = SelectGearPage.gearLabel(gearName);
+            if (await existingGear.isExisting()) {
+                return;
+            }
+            await SelectGearPage.addAnotherGear();
+            await AddGearPage.heading.waitForDisplayed();
+        }
+        await this.addGear(gearName);
+        await this.enterGearMeasurements(meshSize);
+    }
+
     async addGear(gearName: string) {
         logStep(`addGear gearName=${gearName}`);
         await AddGearPage.selectFromSearch(gearName);
@@ -108,9 +166,18 @@ export class IosFlowNavigator {
 
     async selectGearDetails(gearCode: string, variables: Record<string, string>) {
         logStep(`selectGearDetails gearCode=${gearCode}`);
-        await SelectGearPage.selectGear(gearCode);
+        const option =
+            (await SelectGearPage.findGearOption(gearCode)) ?? SelectGearPage.gearOption(gearCode);
+        await SelectGearPage.scrollToElementIfExisting(option);
+        const isAlreadySelected =
+            (await option.isSelected()) || (await option.getAttribute('value')) === '1';
+        if (!isAlreadySelected) {
+            await option.click();
+        }
         for (const [varName, varValue] of Object.entries(variables)) {
-            await SelectGearPage.enterGearVariable(gearCode, varName, varValue);
+            if (await SelectGearPage.gearVariableField(gearCode, varName).isExisting()) {
+                await SelectGearPage.enterGearVariable(gearCode, varName, varValue);
+            }
         }
         await SelectGearPage.continueToNextStep();
     }
@@ -118,10 +185,21 @@ export class IosFlowNavigator {
     async completeCatchLocation(area: string) {
         logStep(`completeCatchLocation area=${area}`);
         await CatchLocationPage.selectArea(area);
-        await AddSpeciesPage.heading.waitForDisplayed();
+        await this.waitForAnyHeading(
+            [AddSpeciesPage.heading, RecordSpeciesWeightsPage.heading],
+            'Neither AddSpeciesPage nor RecordSpeciesWeightsPage appeared.',
+        );
     }
+
     async addSpecies(species: string) {
         logStep(`addSpecies species=${species}`);
+        if (await RecordSpeciesWeightsPage.heading.isDisplayed()) {
+            if (await RecordSpeciesWeightsPage.speciesOption(species).isExisting()) {
+                return;
+            }
+            await RecordSpeciesWeightsPage.addSpecies();
+            await AddSpeciesPage.heading.waitForDisplayed();
+        }
         await AddSpeciesPage.selectFromSearch(species);
         await AddSpeciesPage.continueToNextStep();
     }
