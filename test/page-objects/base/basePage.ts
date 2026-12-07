@@ -9,6 +9,11 @@ export class BasePage {
         logStep(`Opening app with ID ${this.appId}`);
         for (let attempt = 1; attempt <= 3; attempt++) {
             try {
+                try {
+                    await driver.terminateApp(this.appId);
+                } catch {
+                    // ignore if app is not currently running
+                }
                 await driver.activateApp(this.appId);
                 await driver.waitUntil(async () => (await driver.getPageSource()).length > 0, {
                     timeout: 20000,

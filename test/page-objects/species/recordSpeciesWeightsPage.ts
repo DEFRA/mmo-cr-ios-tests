@@ -260,7 +260,9 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
     }
 
     async removeSpecies() {
-        await this.scrollAndClickIfExisting(this.removeSpeciesButton);
+        logStep('removeSpecies');
+        await this.scrollToElement(this.removeSpeciesButton);
+        await this.removeSpeciesButton.click();
     }
 }
 
