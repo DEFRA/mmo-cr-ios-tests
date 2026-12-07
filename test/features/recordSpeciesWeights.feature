@@ -78,24 +78,24 @@ Feature: Record species weights
   Scenario: Blank, invalid above-minimum weights, and discarded comparison errors
     When I tap the species "European lobster (LBE)"
     And I save and continue on the record species weights page
-    Then I should see the "blank weight" weight error
+    Then I should see the "blank weight" error for weight above minimum size of "European lobster (LBE)"
     And I should be on the record species weights page
     When I enter a weight of "10.55" for "European lobster (LBE)"
     And I save and continue on the record species weights page
-    Then I should see the "decimal places" weight error
+    Then I should see the "decimal places" error for weight above minimum size of "European lobster (LBE)"
     When I enter a weight of "0" for "European lobster (LBE)"
     And I save and continue on the record species weights page
-    Then I should see the "more than 0kg" weight error
+    Then I should see the "more than 0kg" error for weight above minimum size of "European lobster (LBE)"
     When I enter a weight of "10001" for "European lobster (LBE)"
     And I save and continue on the record species weights page
-    Then I should see the "over 10,000kg" weight error
+    Then I should see the "over 10,000kg" error for weight above minimum size of "European lobster (LBE)"
     When I enter a weight of "10" for "European lobster (LBE)"
     And I enter a legally discarded weight of "10" for "European lobster (LBE)"
     And I save and continue on the record species weights page
-    Then I should see the "discarded higher than retained" weight error
+    Then I should see the "discarded higher than retained" error for legally discarded weight of "European lobster (LBE)"
     When I enter a weight of "5" for "European lobster (LBE)"
     And I save and continue on the record species weights page
-    Then I should see the "discarded higher than retained" weight error
+    Then I should see the "discarded higher than retained" error for legally discarded weight of "European lobster (LBE)"
     And I should be on the record species weights page
 
   Scenario: Out-of-range weights in all three fields show an error
@@ -103,34 +103,38 @@ Feature: Record species weights
     And I enter a weight below minimum size of "0" for "European lobster (LBE)"
     And I enter a legally discarded weight of "0" for "European lobster (LBE)"
     And I save and continue on the record species weights page
-    Then I should see the "more than 0kg" weight error
+    Then I should see the "more than 0kg" error for weight above minimum size of "European lobster (LBE)"
+    And I should see the "more than 0kg" error for weight below minimum size of "European lobster (LBE)"
+    And I should see the "more than 0kg" error for legally discarded weight of "European lobster (LBE)"
     And I should be on the record species weights page
     When I enter a weight of "10001" for "European lobster (LBE)"
     And I enter a weight below minimum size of "10001" for "European lobster (LBE)"
     And I enter a legally discarded weight of "10001" for "European lobster (LBE)"
     And I save and continue on the record species weights page
-    Then I should see the "over 10,000kg" weight error
+    Then I should see the "over 10,000kg" error for weight above minimum size of "European lobster (LBE)"
+    And I should see the "over 10,000kg" error for weight below minimum size of "European lobster (LBE)"
+    And I should see the "over 10,000kg" error for legally discarded weight of "European lobster (LBE)"
     And I should be on the record species weights page
 
   Scenario: Invalid weights below minimum size show an error
     When I enter a weight of "100" for "European lobster (LBE)"
     And I enter a weight below minimum size of "10.55" for "European lobster (LBE)"
     And I save and continue on the record species weights page
-    Then I should see the "decimal places" weight error
+    Then I should see the "decimal places" error for weight below minimum size of "European lobster (LBE)"
     When I enter a weight below minimum size of "0" for "European lobster (LBE)"
     And I save and continue on the record species weights page
-    Then I should see the "more than 0kg" weight error
+    Then I should see the "more than 0kg" error for weight below minimum size of "European lobster (LBE)"
     When I enter a weight below minimum size of "10001" for "European lobster (LBE)"
     And I save and continue on the record species weights page
-    Then I should see the "over 10,000kg" weight error
+    Then I should see the "over 10,000kg" error for weight below minimum size of "European lobster (LBE)"
     And I should be on the record species weights page
 
   Scenario: Invalid legally discarded weights show an error
     When I enter a weight of "500" for "European lobster (LBE)"
     And I enter a legally discarded weight of "10.55" for "European lobster (LBE)"
     And I save and continue on the record species weights page
-    Then I should see the "decimal places" weight error
+    Then I should see the "decimal places" error for legally discarded weight of "European lobster (LBE)"
     When I enter a legally discarded weight of "0" for "European lobster (LBE)"
     And I save and continue on the record species weights page
-    Then I should see the "more than 0kg" weight error
+    Then I should see the "more than 0kg" error for legally discarded weight of "European lobster (LBE)"
     And I should be on the record species weights page

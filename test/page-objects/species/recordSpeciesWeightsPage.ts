@@ -1,7 +1,7 @@
 import { BaseCatchRecordPage } from '../base/baseCatchRecordPage.ts';
 import { logStep } from '../../common/logger.ts';
 
-type WeightKind = 'weightAbove' | 'weightBelow' | 'weightDiscarded';
+export type WeightKind = 'weightAbove' | 'weightBelow' | 'weightDiscarded';
 type AdditionalWeightKind = 'Below' | 'Discarded';
 
 function containsTextPredicate(fragments: readonly string[]): string {
@@ -147,6 +147,44 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
 
     get removeSpeciesHeading() {
         return this.selector('CatchRecord.removeSpecies.heading');
+    }
+
+    private errorSummaryMessage(fragments: readonly string[]) {
+        return $(
+            `-ios predicate string:name BEGINSWITH "CatchRecord.recordSpeciesWeights.errorSummary.item." AND (${containsTextPredicate(fragments)})`,
+        );
+    }
+
+    private async getElementText(element: ReturnType<typeof $>): Promise<string> {
+        return (
+            (await element.getText()) ||
+            (await element.getAttribute('label')) ||
+            (await element.getAttribute('value')) ||
+            ''
+        );
+    }
+
+    async assertFieldAndSummaryError(
+        kind: WeightKind,
+        speciesName: string,
+        error: string,
+    ): Promise<void> {
+        const fragments = WEIGHT_ERROR_FRAGMENTS[error];
+        if (!fragments) {
+            throw new Error(
+                `Unknown weight error "${error}". Expected one of: ${Object.keys(WEIGHT_ERROR_FRAGMENTS).join(', ')}`,
+            );
+        }
+
+        const summaryError = this.errorSummaryMessage(fragments);
+        await this.scrollToElementIfExisting(summaryError);
+        await expect(summaryError).toBeDisplayed();
+
+        const fieldError = this.weightError(kind, speciesName);
+        await this.scrollToElementIfExisting(fieldError);
+        await expect(fieldError).toBeDisplayed();
+        const fieldErrorText = await this.getElementText(fieldError);
+        expect(fragments.some((fragment) => fieldErrorText.includes(fragment))).toBe(true);
     }
 
     weightErrorContaining(text: string) {

@@ -1,11 +1,19 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import iosFlowNavigator from '../helpers/iosFlowNavigator.ts';
-import RecordSpeciesWeightsPage from '../page-objects/species/recordSpeciesWeightsPage.ts';
+import RecordSpeciesWeightsPage, {
+    type WeightKind,
+} from '../page-objects/species/recordSpeciesWeightsPage.ts';
 
 const weightFieldGetters: Record<string, (species: string) => ReturnType<typeof $>> = {
     'weight above minimum size': (species) => RecordSpeciesWeightsPage.weightAboveField(species),
     'weight below minimum size': (species) => RecordSpeciesWeightsPage.weightBelowField(species),
     'legally discarded weight': (species) => RecordSpeciesWeightsPage.weightDiscardedField(species),
+};
+
+const weightFieldKinds: Record<string, WeightKind> = {
+    'weight above minimum size': 'weightAbove',
+    'weight below minimum size': 'weightBelow',
+    'legally discarded weight': 'weightDiscarded',
 };
 
 function getWeightField(fieldName: string, species: string) {
@@ -16,6 +24,16 @@ function getWeightField(fieldName: string, species: string) {
         );
     }
     return getter(species);
+}
+
+function getWeightFieldKind(fieldName: string): WeightKind {
+    const kind = weightFieldKinds[fieldName];
+    if (!kind) {
+        throw new Error(
+            `Unknown weight field "${fieldName}". Expected one of: ${Object.keys(weightFieldKinds).join(', ')}`,
+        );
+    }
+    return kind;
 }
 
 Given('I have added the species {string}', async (species: string) => {
@@ -108,6 +126,17 @@ Then('I should see the remove species page', async () => {
     await removeHeading.waitForDisplayed({ timeout: 10000 });
     await expect(removeHeading).toBeDisplayed();
 });
+
+Then(
+    'I should see the {string} error for {weightField} of {string}',
+    async (error: string, fieldName: string, species: string) => {
+        await RecordSpeciesWeightsPage.assertFieldAndSummaryError(
+            getWeightFieldKind(fieldName),
+            species,
+            error,
+        );
+    },
+);
 
 Then('I should see the {string} weight error', async (error: string) => {
     const errorElement = RecordSpeciesWeightsPage.weightValidationMessage(error);
