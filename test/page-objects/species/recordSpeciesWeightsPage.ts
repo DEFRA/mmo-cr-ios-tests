@@ -1,0 +1,208 @@
+import { BaseCatchRecordPage } from '../base/baseCatchRecordPage.ts';
+import { logStep } from '../../common/logger.ts';
+
+type WeightKind = 'weightAbove' | 'weightBelow' | 'weightDiscarded';
+type AdditionalWeightKind = 'Below' | 'Discarded';
+
+const WEIGHT_ERROR_PREDICATES: Record<string, string> = {
+    'blank weight': 'name CONTAINS "Enter the Weight" OR name CONTAINS "Weight above minimum"',
+    'discarded higher than retained': 'name CONTAINS "must be higher"',
+    'decimal places': 'name CONTAINS "decimal" OR name CONTAINS "whole number"',
+    'more than 0kg': 'name CONTAINS "more than 0kg" OR name CONTAINS "more the 0KG"',
+    'over 10,000kg': 'name CONTAINS "10,000"',
+    'not a number': 'name CONTAINS "must be a number"',
+};
+
+export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
+    protected override pageId = 'recordSpeciesWeights';
+
+    headingForGear(gearName: string) {
+        return this.staticText('CatchRecord.recordSpeciesWeights.heading', {
+            value: `Which species did you catch with ${gearName}?`,
+        });
+    }
+
+    get description() {
+        return this.selector(
+            'Select all the species you caught, with or without catch limits. Then enter estimated live weights. Landed weights can be converted to live weights by multiplying them by a conversion factor.',
+        );
+    }
+
+    speciesOption(speciesName: string) {
+        return this.selector(
+            `CatchRecord.recordSpeciesWeights.option.${speciesName.toLowerCase()}`,
+        );
+    }
+
+    errorSummaryItem(index: number) {
+        return this.selector(`CatchRecord.recordSpeciesWeights.errorSummary.item.${String(index)}`);
+    }
+
+    private weightLabel(kind: WeightKind, speciesName: string) {
+        return this.staticText(
+            `CatchRecord.recordSpeciesWeights.${kind}.${speciesName.toLowerCase()}`,
+            { index: 1 },
+        );
+    }
+
+    private weightField(kind: WeightKind, speciesName: string) {
+        return this.textField(
+            `CatchRecord.recordSpeciesWeights.${kind}.${speciesName.toLowerCase()}`,
+        );
+    }
+
+    private weightError(kind: WeightKind, speciesName: string) {
+        return this.staticText(
+            `CatchRecord.recordSpeciesWeights.${kind}.${speciesName.toLowerCase()}`,
+            { index: 2 },
+        );
+    }
+
+    private toggleAdditionalWeightButton(
+        action: 'add' | 'remove',
+        kind: AdditionalWeightKind,
+        speciesName: string,
+    ) {
+        return this.selector(
+            `CatchRecord.recordSpeciesWeights.${action}${kind}.${speciesName.toLowerCase()}`,
+        );
+    }
+
+    weightAboveLabel(speciesName: string) {
+        return this.weightLabel('weightAbove', speciesName);
+    }
+
+    weightAboveField(speciesName: string) {
+        return this.weightField('weightAbove', speciesName);
+    }
+
+    weightAboveError(speciesName: string) {
+        return this.weightError('weightAbove', speciesName);
+    }
+
+    weightBelowLabel(speciesName: string) {
+        return this.weightLabel('weightBelow', speciesName);
+    }
+
+    weightBelowField(speciesName: string) {
+        return this.weightField('weightBelow', speciesName);
+    }
+
+    weightBelowError(speciesName: string) {
+        return this.weightError('weightBelow', speciesName);
+    }
+
+    weightDiscardedLabel(speciesName: string) {
+        return this.weightLabel('weightDiscarded', speciesName);
+    }
+
+    weightDiscardedField(speciesName: string) {
+        return this.weightField('weightDiscarded', speciesName);
+    }
+
+    weightDiscardedError(speciesName: string) {
+        return this.weightError('weightDiscarded', speciesName);
+    }
+
+    addWeightBelowButton(speciesName: string) {
+        return this.toggleAdditionalWeightButton('add', 'Below', speciesName);
+    }
+
+    removeWeightBelowButton(speciesName: string) {
+        return this.toggleAdditionalWeightButton('remove', 'Below', speciesName);
+    }
+
+    addWeightDiscardedButton(speciesName: string) {
+        return this.toggleAdditionalWeightButton('add', 'Discarded', speciesName);
+    }
+
+    removeWeightDiscardedButton(speciesName: string) {
+        return this.toggleAdditionalWeightButton('remove', 'Discarded', speciesName);
+    }
+
+    get validationError() {
+        return this.selector('CatchRecord.recordSpeciesWeights.selectionError');
+    }
+
+    get addSpeciesButton() {
+        return this.selector('CatchRecord.recordSpeciesWeights.addSpecies');
+    }
+
+    get removeSpeciesButton() {
+        return this.selector('CatchRecord.recordSpeciesWeights.removeSpecies');
+    }
+
+    get removeSpeciesHeading() {
+        return $('//XCUIElementTypeStaticText[contains(@name, "Remove")]');
+    }
+
+    weightValidationMessage(error: string) {
+        const predicate = WEIGHT_ERROR_PREDICATES[error];
+        if (!predicate) {
+            throw new Error(
+                `Unknown weight error "${error}". Expected one of: ${Object.keys(WEIGHT_ERROR_PREDICATES).join(', ')}`,
+            );
+        }
+        return $(`-ios predicate string:type == "XCUIElementTypeStaticText" AND (${predicate})`);
+    }
+
+    private async scrollAndFill(field: ReturnType<typeof $>, value: string) {
+        await this.scrollToElementIfExisting(field);
+        await field.waitForDisplayed({ timeout: 10000 });
+        await field.setValue(value);
+    }
+
+    private async enterAdditionalWeight(
+        kind: AdditionalWeightKind,
+        speciesName: string,
+        value: string,
+    ) {
+        logStep(`enterWeight${kind} species=${speciesName} weight=${value}`);
+        await this.scrollAndClickIfExisting(
+            this.toggleAdditionalWeightButton('add', kind, speciesName),
+        );
+        const fieldKind: WeightKind = kind === 'Below' ? 'weightBelow' : 'weightDiscarded';
+        await this.scrollAndFill(this.weightField(fieldKind, speciesName), value);
+    }
+
+    async enterWeight(speciesName: string, value: string) {
+        logStep(`enterWeight species=${speciesName} weight=${value}`);
+        const option = this.speciesOption(speciesName);
+        await this.scrollToElementIfExisting(option);
+        await option.waitForDisplayed({ timeout: 10000 });
+        const isAlreadySelected =
+            (await option.isSelected()) || (await option.getAttribute('value')) === '1';
+        if (!isAlreadySelected) {
+            await option.click();
+        }
+        await this.scrollAndFill(this.weightAboveField(speciesName), value);
+    }
+
+    async enterWeightBelowMin(speciesName: string, value: string) {
+        await this.enterAdditionalWeight('Below', speciesName, value);
+    }
+
+    async removeWeightBelowMin(speciesName: string) {
+        logStep(`removeWeightBelowMin species=${speciesName}`);
+        await this.scrollAndClickIfExisting(this.removeWeightBelowButton(speciesName));
+    }
+
+    async enterWeightDiscarded(speciesName: string, value: string) {
+        await this.enterAdditionalWeight('Discarded', speciesName, value);
+    }
+
+    async removeWeightDiscarded(speciesName: string) {
+        logStep(`removeWeightDiscarded species=${speciesName}`);
+        await this.scrollAndClickIfExisting(this.removeWeightDiscardedButton(speciesName));
+    }
+
+    async addSpecies() {
+        await this.scrollAndClickIfExisting(this.addSpeciesButton);
+    }
+
+    async removeSpecies() {
+        await this.scrollAndClickIfExisting(this.removeSpeciesButton);
+    }
+}
+
+export default new RecordSpeciesWeightsPage();

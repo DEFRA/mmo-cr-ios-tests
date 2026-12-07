@@ -1,7 +1,7 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import iosFlowNavigator from '../helpers/iosFlowNavigator.ts';
-import { BaseCatchRecordPage } from '../page-objects/baseCatchRecordPage.ts';
-import SignInPage from '../page-objects/signInPage.ts';
+import { BaseCatchRecordPage } from '../page-objects/base/baseCatchRecordPage.ts';
+import SignInPage from '../page-objects/auth/signInPage.ts';
 import { getPage, type PageName } from '../support/pages.ts';
 
 function catchRecordPage(name: PageName): BaseCatchRecordPage {

@@ -1,8 +1,8 @@
 import { type DataTable, Given, Then, When } from '@wdio/cucumber-framework';
 import iosFlowNavigator from '../helpers/iosFlowNavigator.ts';
-import AddGearPage from '../page-objects/addGearPage.ts';
-import GearMeasurementsPage from '../page-objects/gearMeasurementsPage.ts';
-import SelectGearPage from '../page-objects/selectGearPage.ts';
+import AddGearPage from '../page-objects/gear/addGearPage.ts';
+import GearMeasurementsPage from '../page-objects/gear/gearMeasurementsPage.ts';
+import SelectGearPage from '../page-objects/gear/selectGearPage.ts';
 
 Given('I have added the gear {string}', async (gear: string) => {
     await iosFlowNavigator.addGear(gear);
@@ -27,17 +27,12 @@ Given(
     },
 );
 
-Then('I should see the add gear empty state', async () => {
-    await expect(AddGearPage.emptyStateText).toBeDisplayed();
-});
-
-Then('I should see the add gear example text and search field', async () => {
-    await expect(AddGearPage.exampleText).toBeDisplayed();
+Then('I should see the gear search field', async () => {
     await expect(AddGearPage.searchField).toBeDisplayed();
 });
 
 When('I search for the gear {string}', async (term: string) => {
-    await AddGearPage.enterGearSearch(term);
+    await AddGearPage.enterSearch(term);
 });
 
 Then('the gear search field should contain {string}', async (value: string) => {
@@ -45,11 +40,11 @@ Then('the gear search field should contain {string}', async (value: string) => {
 });
 
 Then('the gear result {string} should not be displayed', async (gear: string) => {
-    await expect(AddGearPage.gearResult(gear)).not.toBeDisplayed();
+    await expect(AddGearPage.searchResult(gear)).not.toBeDisplayed();
 });
 
 Then('the gear result {string} should be displayed', async (gear: string) => {
-    const result = AddGearPage.gearResult(gear);
+    const result = AddGearPage.searchResult(gear);
     await result.waitForExist({ timeout: 10000 });
     await AddGearPage.scrollToElementIfExisting(result);
     await expect(result).toBeDisplayed();
@@ -58,13 +53,13 @@ Then('the gear result {string} should be displayed', async (gear: string) => {
 Then(
     'the gear result {string} should match the search {string}',
     async (gear: string, term: string) => {
-        const resultName = await AddGearPage.gearResult(gear).getAttribute('name');
+        const resultName = await AddGearPage.searchResult(gear).getAttribute('name');
         expect(resultName?.toLowerCase()).toContain(term.toLowerCase());
     },
 );
 
 When('I select the gear result {string}', async (gear: string) => {
-    await AddGearPage.gearResult(gear).click();
+    await AddGearPage.searchResult(gear).click();
 });
 
 Then('I should see the gear measurement controls', async () => {
@@ -136,4 +131,12 @@ Then('I should see the add another gear button', async () => {
 
 When('I choose to add another gear', async () => {
     await SelectGearPage.addAnotherGear();
+});
+
+Then('I should see the remove gear button', async () => {
+    await expect(SelectGearPage.removeGearButton).toBeDisplayed();
+});
+
+When('I choose to remove gear', async () => {
+    await SelectGearPage.removeGear();
 });

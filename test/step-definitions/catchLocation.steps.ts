@@ -1,7 +1,8 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import iosFlowNavigator from '../helpers/iosFlowNavigator.ts';
-import CatchLocationManualEntryPage from '../page-objects/catchLocationManualEntryPage.ts';
-import CatchLocationPage from '../page-objects/catchLocationPage.ts';
+import CatchLocationManualEntryPage from '../page-objects/catchLocation/catchLocationManualEntryPage.ts';
+import CatchLocationNearestAreasPage from '../page-objects/catchLocation/catchLocationNearestAreasPage.ts';
+import CatchLocationPage from '../page-objects/catchLocation/catchLocationPage.ts';
 
 Given('I have selected the catch area {string}', async (area: string) => {
     await iosFlowNavigator.completeCatchLocation(area);
@@ -14,8 +15,11 @@ When('I select the catch area {string} on the map', async (area: string) => {
 Then('I should see the catch location controls', async () => {
     await expect(CatchLocationPage.nearestAreasDescription).toBeDisplayed();
     await expect(CatchLocationPage.selectAreaDescription).toBeDisplayed();
+    await expect(CatchLocationPage.manualEntryHint).toBeDisplayed();
     await expect(CatchLocationPage.map).toBeDisplayed();
-    await CatchLocationPage.scrollToElement(CatchLocationPage.saveContinueButton);
+    await expect(CatchLocationPage.otherButton).toBeDisplayed();
+    await CatchLocationPage.scrollToElement(CatchLocationPage.selectedArea);
+    await expect(CatchLocationPage.selectedArea).toBeDisplayed();
 });
 
 Then('I should see the catch location map', async () => {
@@ -32,6 +36,8 @@ Then('the Other button should be displayed', async () => {
 
 When('I choose to enter the catch area manually', async () => {
     await CatchLocationPage.openManualEntry();
+    await CatchLocationNearestAreasPage.selectOther();
+    await CatchLocationNearestAreasPage.continueToNextStep();
 });
 
 When('I zoom out of the map', async () => {
@@ -75,26 +81,26 @@ Then('I should see the area search field', async () => {
 });
 
 When('I search for the area {string}', async (term: string) => {
-    await CatchLocationManualEntryPage.searchForArea(term);
+    await CatchLocationManualEntryPage.enterSearch(term);
 });
 
 Then('the area result {string} should be displayed', async (area: string) => {
-    const result = CatchLocationManualEntryPage.areaResult(area);
+    const result = CatchLocationManualEntryPage.searchResult(area);
     await result.waitForExist({ timeout: 10000 });
     await CatchLocationManualEntryPage.scrollToElementIfExisting(result);
     await expect(result).toBeDisplayed();
 });
 
 When('I select the area result {string}', async (area: string) => {
-    await CatchLocationManualEntryPage.areaResult(area).click();
+    await CatchLocationManualEntryPage.searchResult(area).click();
 });
 
 When('I select the area {string} from the suggestions', async (area: string) => {
-    await CatchLocationManualEntryPage.selectArea(area);
+    await CatchLocationManualEntryPage.selectFromSearch(area);
 });
 
 When('I select the area {string} by searching for {string}', async (area: string, term: string) => {
-    await CatchLocationManualEntryPage.selectArea(area, term);
+    await CatchLocationManualEntryPage.selectFromSearch(area, term);
 });
 
 Then('the area search field should contain {string}', async (value: string) => {

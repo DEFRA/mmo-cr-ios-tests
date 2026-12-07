@@ -48,8 +48,8 @@ Feature: Check your answers
     Then I should be on the <page> page
 
     Examples:
-      | answer           | page           |
-      | vessel           | select vessel  |
-      | statistical area | catch location |
-      | gear name        | add gear       |
-      | species name     | add species    |
+      | answer           | page                  |
+      | departure port   | select departure port |
+      | statistical area | catch location        |
+      | gear name        | add gear              |
+      | species name     | add species           |

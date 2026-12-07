@@ -1,19 +1,6 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import iosFlowNavigator from '../helpers/iosFlowNavigator.ts';
-import RecordSpeciesWeightsPage from '../page-objects/recordSpeciesWeightsPage.ts';
-
-const weightErrors: Record<string, string> = {
-    'blank weight':
-        '//XCUIElementTypeStaticText[contains(@name, "Enter the Weight") or contains(@name, "Weight above minimum")]',
-    'discarded higher than retained':
-        '//XCUIElementTypeStaticText[contains(@name, "must be higher")]',
-    'decimal places':
-        '//XCUIElementTypeStaticText[contains(@name, "decimal") or contains(@name, "whole number")]',
-    'more than 0kg':
-        '//XCUIElementTypeStaticText[contains(@name, "more than 0kg") or contains(@name, "more the 0KG")]',
-    'over 10,000kg': '//XCUIElementTypeStaticText[contains(@name, "10,000")]',
-    'not a number': '//XCUIElementTypeStaticText[contains(@name, "must be a number")]',
-};
+import RecordSpeciesWeightsPage from '../page-objects/species/recordSpeciesWeightsPage.ts';
 
 Given('I have added the species {string}', async (species: string) => {
     await iosFlowNavigator.addSpecies(species);
@@ -96,17 +83,11 @@ When('I choose to remove the species', async () => {
 });
 
 Then('I should see the remove species page', async () => {
-    const removeHeading = $('//XCUIElementTypeStaticText[contains(@name, "Remove")]');
+    const removeHeading = RecordSpeciesWeightsPage.removeSpeciesHeading;
     await removeHeading.waitForDisplayed({ timeout: 10000 });
     await expect(removeHeading).toBeDisplayed();
 });
 
 Then('I should see the {string} weight error', async (error: string) => {
-    const selector = weightErrors[error];
-    if (!selector) {
-        throw new Error(
-            `Unknown weight error "${error}". Expected one of: ${Object.keys(weightErrors).join(', ')}`,
-        );
-    }
-    await expect($(selector)).toBeDisplayed();
+    await expect(RecordSpeciesWeightsPage.weightValidationMessage(error)).toBeDisplayed();
 });
