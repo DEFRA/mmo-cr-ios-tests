@@ -5,12 +5,13 @@ type WeightKind = 'weightAbove' | 'weightBelow' | 'weightDiscarded';
 type AdditionalWeightKind = 'Below' | 'Discarded';
 
 const WEIGHT_ERROR_PREDICATES: Record<string, string> = {
-    'blank weight': 'name CONTAINS "Enter the Weight" OR name CONTAINS "Weight above minimum"',
+    'blank weight':
+        'name CONTAINS "Enter the weight above minimum size retained" OR name CONTAINS "Enter the Weight" OR name CONTAINS "Weight above minimum"',
     'discarded higher than retained': 'name CONTAINS "must be higher"',
     'decimal places': 'name CONTAINS "decimal" OR name CONTAINS "whole number"',
     'more than 0kg': 'name CONTAINS "more than 0kg" OR name CONTAINS "more the 0KG"',
     'over 10,000kg': 'name CONTAINS "10,000"',
-    'not a number': 'name CONTAINS "must be a number"',
+    'not a number': 'name CONTAINS "must be a number" OR name CONTAINS "whole number"',
 };
 
 export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
@@ -152,17 +153,42 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
         await field.setValue(value);
     }
 
+    private async openOptionalWeightField(kind: AdditionalWeightKind, speciesName: string) {
+        const fieldKind: WeightKind = kind === 'Below' ? 'weightBelow' : 'weightDiscarded';
+        const field = this.weightField(fieldKind, speciesName);
+        if (!(await field.isExisting())) {
+            await this.scrollAndClickIfExisting(
+                this.toggleAdditionalWeightButton('add', kind, speciesName),
+            );
+        }
+        return field;
+    }
+
     private async enterAdditionalWeight(
         kind: AdditionalWeightKind,
         speciesName: string,
         value: string,
     ) {
         logStep(`enterWeight${kind} species=${speciesName} weight=${value}`);
-        await this.scrollAndClickIfExisting(
-            this.toggleAdditionalWeightButton('add', kind, speciesName),
-        );
-        const fieldKind: WeightKind = kind === 'Below' ? 'weightBelow' : 'weightDiscarded';
-        await this.scrollAndFill(this.weightField(fieldKind, speciesName), value);
+        const field = await this.openOptionalWeightField(kind, speciesName);
+        await this.scrollAndFill(field, value);
+    }
+
+    async tapSpecies(speciesName: string) {
+        logStep(`tapSpecies species=${speciesName}`);
+        const option = this.speciesOption(speciesName);
+        await this.scrollToElement(option);
+        await option.click();
+    }
+
+    async openWeightBelowMin(speciesName: string) {
+        logStep(`openWeightBelowMin species=${speciesName}`);
+        await this.openOptionalWeightField('Below', speciesName);
+    }
+
+    async openWeightDiscarded(speciesName: string) {
+        logStep(`openWeightDiscarded species=${speciesName}`);
+        await this.openOptionalWeightField('Discarded', speciesName);
     }
 
     async enterWeight(speciesName: string, value: string) {
