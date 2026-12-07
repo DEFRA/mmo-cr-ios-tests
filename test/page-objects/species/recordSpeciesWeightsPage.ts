@@ -174,10 +174,24 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
         await this.scrollAndFill(field, value);
     }
 
+    private async scrollOptionIntoView(option: ReturnType<typeof $>) {
+        await option.waitForExist({ timeout: 10000 });
+        for (let i = 0; i < 10; i++) {
+            if (await option.isDisplayed()) {
+                return;
+            }
+            const [{ y }, { height }] = await Promise.all([option.getLocation(), option.getSize()]);
+            if (y >= 120 && y + height <= 780) {
+                return;
+            }
+            await browser.execute('mobile: swipe', { direction: y < 120 ? 'down' : 'up' });
+        }
+    }
+
     async tapSpecies(speciesName: string) {
         logStep(`tapSpecies species=${speciesName}`);
         const option = this.speciesOption(speciesName);
-        await this.scrollToElement(option);
+        await this.scrollOptionIntoView(option);
         await option.click();
     }
 
@@ -194,8 +208,7 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
     async enterWeight(speciesName: string, value: string) {
         logStep(`enterWeight species=${speciesName} weight=${value}`);
         const option = this.speciesOption(speciesName);
-        await this.scrollToElementIfExisting(option);
-        await option.waitForDisplayed({ timeout: 10000 });
+        await this.scrollOptionIntoView(option);
         const isAlreadySelected =
             (await option.isSelected()) || (await option.getAttribute('value')) === '1';
         if (!isAlreadySelected) {

@@ -171,21 +171,22 @@ export class BasePage {
                 if (await element.isDisplayed()) {
                     return;
                 }
-            } catch {
-                // fall through to the next scroll strategy
-            }
-
-            // 'mobile: scrollToElement' is missing on older XCUITest drivers (e.g. BrowserStack defaults)
-            try {
-                await browser.execute('mobile: scroll', {
-                    elementId: elementId,
-                    toVisible: true,
-                });
-                if (await element.isDisplayed()) {
-                    return;
+            } catch (error) {
+                const msg = error instanceof Error ? error.message : String(error);
+                // 'mobile: scrollToElement' is missing on older XCUITest drivers (e.g. BrowserStack defaults)
+                if (/unknown command|not implemented|unknown method/i.test(msg)) {
+                    try {
+                        await browser.execute('mobile: scroll', {
+                            elementId: elementId,
+                            toVisible: true,
+                        });
+                        if (await element.isDisplayed()) {
+                            return;
+                        }
+                    } catch {
+                        // fall back to swiping
+                    }
                 }
-            } catch {
-                // fall back to swiping
             }
 
             for (let i = 0; i < 10; i++) {
