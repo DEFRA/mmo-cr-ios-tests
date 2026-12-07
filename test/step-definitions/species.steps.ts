@@ -18,10 +18,6 @@ function getWeightField(fieldName: string, species: string) {
     return getter(species);
 }
 
-async function assertWeightFieldValue(fieldName: string, species: string, weight: string) {
-    await expect(getWeightField(fieldName, species)).toHaveAttribute('value', weight);
-}
-
 Given('I have added the species {string}', async (species: string) => {
     await iosFlowNavigator.addSpecies(species);
 });
@@ -39,7 +35,9 @@ Given(
 
 Then('I should see the weights description and the species {string}', async (species: string) => {
     await expect(RecordSpeciesWeightsPage.description).toBeDisplayed();
-    await expect(RecordSpeciesWeightsPage.speciesOption(species)).toBeDisplayed();
+    const option = RecordSpeciesWeightsPage.speciesOption(species);
+    await RecordSpeciesWeightsPage.scrollToElementIfExisting(option);
+    await expect(option).toBeDisplayed();
 });
 
 When('I tap the species {string}', async (species: string) => {
@@ -89,23 +87,11 @@ Then(
 );
 
 Then(
-    'the weight above minimum size for {string} should be {string}',
-    async (species: string, weight: string) => {
-        await assertWeightFieldValue('weight above minimum size', species, weight);
-    },
-);
-
-Then(
-    'the weight below minimum size for {string} should be {string}',
-    async (species: string, weight: string) => {
-        await assertWeightFieldValue('weight below minimum size', species, weight);
-    },
-);
-
-Then(
-    'the legally discarded weight for {string} should be {string}',
-    async (species: string, weight: string) => {
-        await assertWeightFieldValue('legally discarded weight', species, weight);
+    'the {weightField} for {string} should be {string}',
+    async (fieldName: string, species: string, weight: string) => {
+        const field = getWeightField(fieldName, species);
+        await RecordSpeciesWeightsPage.scrollToElementIfExisting(field);
+        await expect(field).toHaveAttribute('value', weight);
     },
 );
 

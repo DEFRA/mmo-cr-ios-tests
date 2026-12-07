@@ -134,7 +134,7 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
     }
 
     get removeSpeciesHeading() {
-        return $('//XCUIElementTypeStaticText[contains(@name, "Remove")]');
+        return this.selector('CatchRecord.removeSpecies.heading');
     }
 
     weightValidationMessage(error: string) {
@@ -157,9 +157,9 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
         const fieldKind: WeightKind = kind === 'Below' ? 'weightBelow' : 'weightDiscarded';
         const field = this.weightField(fieldKind, speciesName);
         if (!(await field.isExisting())) {
-            await this.scrollAndClickIfExisting(
-                this.toggleAdditionalWeightButton('add', kind, speciesName),
-            );
+            const addButton = this.toggleAdditionalWeightButton('add', kind, speciesName);
+            await this.scrollToElement(addButton);
+            await addButton.click();
         }
         return field;
     }

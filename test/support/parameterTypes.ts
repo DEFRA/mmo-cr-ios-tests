@@ -6,6 +6,11 @@ defineParameterType({ name: 'answer', regexp: /yes|no/ });
 
 defineParameterType({ name: 'portDirection', regexp: /departure|return/ });
 
+defineParameterType({
+    name: 'weightField',
+    regexp: /weight above minimum size|weight below minimum size|legally discarded weight/,
+});
+
 // Inline literal regex so the Cucumber VS Code extension can statically resolve {page} steps.
 // Keep in sync with the keys in pages.ts.
 defineParameterType({
