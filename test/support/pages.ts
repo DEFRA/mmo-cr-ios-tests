@@ -7,6 +7,7 @@ import CatchLocationNearestAreasPage from '../page-objects/catchLocation/catchLo
 import CatchLocationPage from '../page-objects/catchLocation/catchLocationPage.ts';
 import CheckYourAnswersPage from '../page-objects/submission/checkYourAnswersPage.ts';
 import DataPreparationPage from '../page-objects/auth/dataPreparationPage.ts';
+import ForgotPasswordPage from '../page-objects/auth/forgotPasswordPage.ts';
 import GearMeasurementsPage from '../page-objects/gear/gearMeasurementsPage.ts';
 import HomePage from '../page-objects/home/homePage.ts';
 import LandingStoragePage from '../page-objects/species/landingStoragePage.ts';
@@ -39,6 +40,10 @@ export interface PageDefinition {
 // Keys are the page names used in feature files, e.g. "Then I should be on the add gear page".
 const pages = {
     'sign-in': { page: SignInPage, heading: () => SignInPage.heading },
+    'forgot password': {
+        page: ForgotPasswordPage,
+        heading: () => ForgotPasswordPage.heading,
+    },
     'data preparation': {
         page: DataPreparationPage,
         heading: () => DataPreparationPage.heading,

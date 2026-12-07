@@ -11,14 +11,21 @@ async function enterCredentials(world: CatchRecordWorld, email: string, password
 }
 
 Then('I should see the sign-in controls', async () => {
-    await expect(SignInPage.heading).toBeDisplayed();
-    await expect(SignInPage.emailField).toBeDisplayed();
-    await expect(SignInPage.passwordField).toBeDisplayed();
-    await expect(SignInPage.passwordVisibilityToggle).toBeDisplayed();
-    await expect(SignInPage.signInButton).toBeDisplayed();
-    await expect(SignInPage.forgottenPasswordLink).toBeDisplayed();
-    await expect(SignInPage.createAccountLink).toBeDisplayed();
-    await expect(SignInPage.createAccountIcon).toBeDisplayed();
+    for (const element of [
+        SignInPage.branding,
+        SignInPage.heading,
+        SignInPage.emailField,
+        SignInPage.passwordField,
+        SignInPage.passwordVisibilityToggle,
+        SignInPage.signInButton,
+        SignInPage.troubleSigningInHeading,
+        SignInPage.forgottenPasswordLink,
+        SignInPage.createAccountLink,
+        SignInPage.createAccountIcon,
+    ]) {
+        await SignInPage.scrollToElementIfExisting(element);
+        await expect(element).toBeDisplayed();
+    }
 });
 
 When(
@@ -38,6 +45,10 @@ Then('the entered email and password should be retained', async function (this: 
     expect((await SignInPage.passwordField.getAttribute('value'))?.length).toBe(
         this.enteredPassword.length,
     );
+});
+
+When('I tap the forgotten password link', async () => {
+    await SignInPage.openForgottenPassword();
 });
 
 When('I tap the create an account link', async () => {
@@ -149,5 +160,9 @@ Then('I should not see the password validation error', async () => {
 });
 
 When('I rotate the device to {word}', async (orientation: string) => {
-    await driver.setOrientation(orientation.toUpperCase());
+    const normalized = orientation.toUpperCase();
+    if (normalized !== 'PORTRAIT' && normalized !== 'LANDSCAPE') {
+        throw new Error(`Unknown orientation: ${orientation}`);
+    }
+    await driver.setOrientation(normalized);
 });

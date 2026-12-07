@@ -31,7 +31,7 @@ export class SignInPage extends BasePage {
     }
 
     get signInError() {
-        return $('~Sorry, there is a problem signing in. Try again later');
+        return $('~SignIn.credentialError');
     }
 
     get passwordVisibilityToggle() {

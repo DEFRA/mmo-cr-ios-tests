@@ -1,8 +1,8 @@
 @signIn
 Feature: Sign in
-  As a registered vessel owner, skipper, or agent
-  I want to sign in to the application using my email address and password
-  So that I can securely access my account and use the application's features
+  As a registered vessel owner, skipper, or agent,
+  I want to sign in to the application using my email address and password,
+  So that I can securely access my account and use the application's features.
 
   Background:
     Given I have opened the app
@@ -43,6 +43,11 @@ Feature: Sign in
     And I tap the sign in button
     Then I should see the sign-in error message
     And I should be on the sign-in page
+
+  @AC6
+  Scenario: Forgotten password link
+    When I tap the forgotten password link
+    Then I should be on the forgot password page
 
   @AC7
   Scenario: Expand Create Account information
@@ -88,6 +93,8 @@ Feature: Sign in
     And I rotate the device to landscape
     Then the entered email and password should be retained
     And I should see the create an account guidance
+    And the create an account icon should be expanded
+    And I should see the sign-in controls
 
   @ES1
   Scenario: Empty email address
