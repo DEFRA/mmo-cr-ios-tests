@@ -3,10 +3,10 @@ import { BaseCatchRecordPage } from '../base/baseCatchRecordPage.ts';
 export class LandingStoragePage extends BaseCatchRecordPage {
     protected override pageId = 'landingStorage';
 
-    get description() {
-        return this.selector(
-            'For example, keeping white fish onboard for bait or storing shellfish in keep pots.',
-        );
+    get landingStorageHeading() {
+        return this.staticText('CatchRecord.landingStorage.heading', {
+            value: 'Is there any catch from this trip that you will not be landing straight away?',
+        });
     }
 
     get validationError() {

@@ -3,12 +3,14 @@ import AddGearPage from '../page-objects/gear/addGearPage.ts';
 import AddPortPage from '../page-objects/port/addPortPage.ts';
 import AddSpeciesPage from '../page-objects/species/addSpeciesPage.ts';
 import CatchLocationManualEntryPage from '../page-objects/catchLocation/catchLocationManualEntryPage.ts';
+import CatchLocationNearestAreasPage from '../page-objects/catchLocation/catchLocationNearestAreasPage.ts';
 import CatchLocationPage from '../page-objects/catchLocation/catchLocationPage.ts';
 import CheckYourAnswersPage from '../page-objects/submission/checkYourAnswersPage.ts';
 import DataPreparationPage from '../page-objects/auth/dataPreparationPage.ts';
 import GearMeasurementsPage from '../page-objects/gear/gearMeasurementsPage.ts';
 import HomePage from '../page-objects/home/homePage.ts';
 import LandingStoragePage from '../page-objects/species/landingStoragePage.ts';
+import LandingStorageSpeciesPage from '../page-objects/species/landingStorageSpeciesPage.ts';
 import RecordSpeciesWeightsPage from '../page-objects/species/recordSpeciesWeightsPage.ts';
 import SelectGearPage from '../page-objects/gear/selectGearPage.ts';
 import SelectPortDeparturePage from '../page-objects/port/selectPortDeparturePage.ts';
@@ -16,6 +18,7 @@ import SelectPortReturnPage from '../page-objects/port/selectPortReturnPage.ts';
 import SelectVesselPage from '../page-objects/tripDetails/selectVesselPage.ts';
 import SignInPage from '../page-objects/auth/signInPage.ts';
 import SubmissionNudgePage from '../page-objects/tripDetails/submissionNudgePage.ts';
+import SubmissionSavedPage from '../page-objects/submission/submissionSavedPage.ts';
 import TripDateDeparturePage from '../page-objects/tripDetails/tripDateDeparturePage.ts';
 import TripDateReturnPage from '../page-objects/tripDetails/tripDateReturnPage.ts';
 import TripTodayPage from '../page-objects/tripDetails/tripTodayPage.ts';
@@ -88,6 +91,11 @@ const pages = {
         validationError: () => CatchLocationPage.validationError,
         scrollToHeading: true,
     },
+    'catch location nearest areas': {
+        page: CatchLocationNearestAreasPage,
+        heading: () => CatchLocationNearestAreasPage.heading,
+        scrollToHeading: true,
+    },
     'catch location manual entry': {
         page: CatchLocationManualEntryPage,
         heading: () => CatchLocationManualEntryPage.heading,
@@ -99,9 +107,17 @@ const pages = {
         heading: () => RecordSpeciesWeightsPage.heading,
     },
     'landing storage': { page: LandingStoragePage, heading: () => LandingStoragePage.heading },
+    'landing storage species': {
+        page: LandingStorageSpeciesPage,
+        heading: () => LandingStorageSpeciesPage.heading,
+    },
     'check your answers': {
         page: CheckYourAnswersPage,
         heading: () => CheckYourAnswersPage.heading,
+    },
+    'submission saved': {
+        page: SubmissionSavedPage,
+        heading: () => SubmissionSavedPage.heading,
     },
 } satisfies Record<string, PageDefinition>;
 

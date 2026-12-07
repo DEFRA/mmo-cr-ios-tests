@@ -3,28 +3,22 @@ import { SearchDropdownPage } from '../base/searchDropdownPage.ts';
 export class AddSpeciesPage extends SearchDropdownPage {
     protected override pageId = 'addSpecies';
 
-    get emptyStateText() {
-        return this.selector("You haven't added any species yet.");
+    headingForGear(gearName: string) {
+        return this.staticText('CatchRecord.addSpecies.heading', {
+            value: `Which species did you catch with ${gearName}?`,
+        });
     }
 
     get descriptionText() {
         return this.selector(
-            'Select all species you caught, then enter the live weight for each. For example, Edible crab or Salmon.',
+            'Select all the species you caught, with or without catch limits. Then enter estimated live weights. Landed weights can be converted to live weights by multiplying them by a conversion factor.',
         );
     }
 
-    get searchLabel() {
+    override get searchField() {
         return $(
-            '//XCUIElementTypeStaticText[starts-with(@value, "Add species to vessel ")][last()]',
+            '//XCUIElementTypeTextField[starts-with(@name, "Which species did you catch with ") or contains(@placeholderValue, "Type to search")]',
         );
-    }
-
-    get mistakenLink() {
-        return this.selector('CatchRecord.addSpecies.mistakenLink');
-    }
-
-    get contactLink() {
-        return this.selector('CatchRecord.addSpecies.contactLink');
     }
 
     get validationError() {

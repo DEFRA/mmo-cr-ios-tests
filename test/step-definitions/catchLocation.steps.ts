@@ -1,6 +1,7 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import iosFlowNavigator from '../helpers/iosFlowNavigator.ts';
 import CatchLocationManualEntryPage from '../page-objects/catchLocation/catchLocationManualEntryPage.ts';
+import CatchLocationNearestAreasPage from '../page-objects/catchLocation/catchLocationNearestAreasPage.ts';
 import CatchLocationPage from '../page-objects/catchLocation/catchLocationPage.ts';
 
 Given('I have selected the catch area {string}', async (area: string) => {
@@ -14,8 +15,11 @@ When('I select the catch area {string} on the map', async (area: string) => {
 Then('I should see the catch location controls', async () => {
     await expect(CatchLocationPage.nearestAreasDescription).toBeDisplayed();
     await expect(CatchLocationPage.selectAreaDescription).toBeDisplayed();
+    await expect(CatchLocationPage.manualEntryHint).toBeDisplayed();
     await expect(CatchLocationPage.map).toBeDisplayed();
-    await CatchLocationPage.scrollToElement(CatchLocationPage.saveContinueButton);
+    await expect(CatchLocationPage.otherButton).toBeDisplayed();
+    await CatchLocationPage.scrollToElement(CatchLocationPage.selectedArea);
+    await expect(CatchLocationPage.selectedArea).toBeDisplayed();
 });
 
 Then('I should see the catch location map', async () => {
@@ -32,6 +36,8 @@ Then('the Other button should be displayed', async () => {
 
 When('I choose to enter the catch area manually', async () => {
     await CatchLocationPage.openManualEntry();
+    await CatchLocationNearestAreasPage.selectOther();
+    await CatchLocationNearestAreasPage.continueToNextStep();
 });
 
 When('I zoom out of the map', async () => {

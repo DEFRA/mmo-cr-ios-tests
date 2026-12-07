@@ -10,5 +10,5 @@ defineParameterType({ name: 'portDirection', regexp: /departure|return/ });
 // Keep in sync with the keys in pages.ts.
 defineParameterType({
     name: 'page',
-    regexp: /catch location manual entry|select departure port|record species weights|select return port|trip departure date|check your answers|gear measurements|submission nudge|trip return date|landing storage|catch location|select vessel|select gear|add species|trip today|add port|add gear|sign-in|home/,
+    regexp: /catch location nearest areas|catch location manual entry|landing storage species|select departure port|record species weights|select return port|trip departure date|check your answers|gear measurements|submission nudge|submission saved|trip return date|landing storage|catch location|select vessel|select gear|add species|trip today|add port|add gear|sign-in|home/,
 });

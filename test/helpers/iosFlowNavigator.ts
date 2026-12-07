@@ -9,6 +9,7 @@ import HomePage from '../page-objects/home/homePage.ts';
 import RecordSpeciesWeightsPage from '../page-objects/species/recordSpeciesWeightsPage.ts';
 import SelectGearPage from '../page-objects/gear/selectGearPage.ts';
 import SelectPortDeparturePage from '../page-objects/port/selectPortDeparturePage.ts';
+import type { SelectPortPage } from '../page-objects/port/selectPortPage.ts';
 import SelectPortReturnPage from '../page-objects/port/selectPortReturnPage.ts';
 import SelectVesselPage from '../page-objects/tripDetails/selectVesselPage.ts';
 import SignInPage from '../page-objects/auth/signInPage.ts';
@@ -70,16 +71,25 @@ export class IosFlowNavigator {
         await nextHeading.waitForDisplayed();
     }
 
+    private async selectOrAddPort(page: SelectPortPage, portName: string) {
+        if (!(await page.findPortOption(portName))) {
+            await page.addAnotherPort();
+            await AddPortPage.heading.waitForDisplayed();
+            await this.addPort(portName);
+            await page.heading.waitForDisplayed();
+        }
+        await page.selectPort(portName);
+        await page.continueToNextStep();
+    }
+
     async selectDeparturePort(portName: string) {
         logStep(`selectDeparturePort portName=${portName}`);
-        await SelectPortDeparturePage.portOption(portName).click();
-        await SelectPortDeparturePage.continueToNextStep();
+        await this.selectOrAddPort(SelectPortDeparturePage, portName);
     }
 
     async selectReturnPort(portName: string) {
         logStep(`selectReturnPort portName=${portName}`);
-        await SelectPortReturnPage.portOption(portName).click();
-        await SelectPortReturnPage.continueToNextStep();
+        await this.selectOrAddPort(SelectPortReturnPage, portName);
     }
     async addGear(gearName: string) {
         logStep(`addGear gearName=${gearName}`);
@@ -103,9 +113,9 @@ export class IosFlowNavigator {
     }
 
     async completeCatchLocation(area: string) {
-        logStep(`area=${area}`);
+        logStep(`completeCatchLocation area=${area}`);
         await CatchLocationPage.selectArea(area);
-        await CatchLocationPage.continueToNextStep();
+        await AddSpeciesPage.heading.waitForDisplayed();
     }
     async addSpecies(species: string) {
         logStep(`addSpecies species=${species}`);

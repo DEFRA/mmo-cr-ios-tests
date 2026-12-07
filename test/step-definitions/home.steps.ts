@@ -53,7 +53,7 @@ Then(
     async (vessel: string, tripStatus: string, createdBy: string) => {
         await expect(HomePage.tableRowDate(0)).toBeDisplayed();
         await expect(HomePage.tableRowText(0, vessel)).toBeDisplayed();
-        await expect(HomePage.tableRowText(0, tripStatus)).toBeDisplayed();
+        await expect(HomePage.tableRowStatus(0, tripStatus)).toBeDisplayed();
         await expect(HomePage.tableRowText(0, createdBy)).toBeDisplayed();
     },
 );

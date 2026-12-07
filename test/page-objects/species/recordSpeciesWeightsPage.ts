@@ -16,6 +16,12 @@ const WEIGHT_ERROR_PREDICATES: Record<string, string> = {
 export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
     protected override pageId = 'recordSpeciesWeights';
 
+    headingForGear(gearName: string) {
+        return this.staticText('CatchRecord.recordSpeciesWeights.heading', {
+            value: `Which species did you catch with ${gearName}?`,
+        });
+    }
+
     get description() {
         return this.selector(
             'Select all the species you caught, with or without catch limits. Then enter estimated live weights. Landed weights can be converted to live weights by multiplying them by a conversion factor.',
@@ -30,6 +36,13 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
 
     errorSummaryItem(index: number) {
         return this.selector(`CatchRecord.recordSpeciesWeights.errorSummary.item.${String(index)}`);
+    }
+
+    private weightLabel(kind: WeightKind, speciesName: string) {
+        return this.staticText(
+            `CatchRecord.recordSpeciesWeights.${kind}.${speciesName.toLowerCase()}`,
+            { index: 1 },
+        );
     }
 
     private weightField(kind: WeightKind, speciesName: string) {
@@ -55,6 +68,10 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
         );
     }
 
+    weightAboveLabel(speciesName: string) {
+        return this.weightLabel('weightAbove', speciesName);
+    }
+
     weightAboveField(speciesName: string) {
         return this.weightField('weightAbove', speciesName);
     }
@@ -63,12 +80,20 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
         return this.weightError('weightAbove', speciesName);
     }
 
+    weightBelowLabel(speciesName: string) {
+        return this.weightLabel('weightBelow', speciesName);
+    }
+
     weightBelowField(speciesName: string) {
         return this.weightField('weightBelow', speciesName);
     }
 
     weightBelowError(speciesName: string) {
         return this.weightError('weightBelow', speciesName);
+    }
+
+    weightDiscardedLabel(speciesName: string) {
+        return this.weightLabel('weightDiscarded', speciesName);
     }
 
     weightDiscardedField(speciesName: string) {
@@ -145,7 +170,9 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
         const option = this.speciesOption(speciesName);
         await this.scrollToElementIfExisting(option);
         await option.waitForDisplayed({ timeout: 10000 });
-        if (!(await option.isSelected())) {
+        const isAlreadySelected =
+            (await option.isSelected()) || (await option.getAttribute('value')) === '1';
+        if (!isAlreadySelected) {
             await option.click();
         }
         await this.scrollAndFill(this.weightAboveField(speciesName), value);

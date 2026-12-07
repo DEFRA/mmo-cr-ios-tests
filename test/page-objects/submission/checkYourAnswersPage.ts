@@ -18,6 +18,10 @@ export class CheckYourAnswersPage extends BaseCatchRecordPage {
         return $('-ios predicate string:name == "Species"');
     }
 
+    get speciesNotLandedSection() {
+        return this.selector('CatchRecord.checkYourAnswers.section.speciesNotLanded');
+    }
+
     summaryValue(value: string) {
         return this.selector(value);
     }
@@ -38,12 +42,20 @@ export class CheckYourAnswersPage extends BaseCatchRecordPage {
         return this.selector('Weight legally discarded');
     }
 
+    get weightKeptOnboardLabel() {
+        return this.selector('Weight kept onboard or in keep pots');
+    }
+
     get declarationNotice() {
         return this.selector('CatchRecord.checkYourAnswers.declaration.notice');
     }
 
     get declarationStatement() {
         return this.selector("By submitting your catch record, you're confirming");
+    }
+
+    get declarationBulletList() {
+        return this.selector('CatchRecord.checkYourAnswers.declaration.bulletList');
     }
 
     get landedWeightAccuracyText() {
@@ -74,6 +86,14 @@ export class CheckYourAnswersPage extends BaseCatchRecordPage {
         return this.selector('CatchRecord.checkYourAnswers.change.trip.vessel');
     }
 
+    get changeDepartureDateButton() {
+        return this.selector('CatchRecord.checkYourAnswers.change.trip.departureDate');
+    }
+
+    get changeReturnDateButton() {
+        return this.selector('CatchRecord.checkYourAnswers.change.trip.returnDate');
+    }
+
     get changeDeparturePortButton() {
         return this.selector('CatchRecord.checkYourAnswers.change.trip.departurePort');
     }
@@ -96,7 +116,7 @@ export class CheckYourAnswersPage extends BaseCatchRecordPage {
 
     get changeMeshSizeButton() {
         return $(
-            '-ios predicate string:name BEGINSWITH "CatchRecord.checkYourAnswers.change.gear." AND name ENDSWITH ".measurement.meshSize"',
+            '-ios predicate string:name BEGINSWITH "CatchRecord.checkYourAnswers.change.gear." AND name CONTAINS ".measurement." AND label BEGINSWITH "Change Mesh size"',
         );
     }
 
@@ -113,6 +133,30 @@ export class CheckYourAnswersPage extends BaseCatchRecordPage {
     get changeWeightAboveButton() {
         return $(
             '-ios predicate string:name CONTAINS ".speciesCaught." AND name ENDSWITH ".above"',
+        );
+    }
+
+    get changeWeightBelowButton() {
+        return $(
+            '-ios predicate string:name CONTAINS ".speciesCaught." AND name ENDSWITH ".below"',
+        );
+    }
+
+    get changeWeightDiscardedButton() {
+        return $(
+            '-ios predicate string:name CONTAINS ".speciesCaught." AND name ENDSWITH ".discarded"',
+        );
+    }
+
+    get changeSpeciesNotLandedNameButton() {
+        return $(
+            '-ios predicate string:name BEGINSWITH "CatchRecord.checkYourAnswers.change.speciesNotLanded." AND name ENDSWITH ".name"',
+        );
+    }
+
+    get changeWeightKeptOnboardButton() {
+        return $(
+            '-ios predicate string:name BEGINSWITH "CatchRecord.checkYourAnswers.change.speciesNotLanded." AND name ENDSWITH ".above"',
         );
     }
 }

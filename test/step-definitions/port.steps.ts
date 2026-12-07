@@ -83,8 +83,11 @@ When(
 When(
     'I choose {string} as the {portDirection} port',
     async (port: string, direction: PortDirection) => {
-        await portPage(direction).portOption(port).click();
-        await portPage(direction).continueToNextStep();
+        if (direction === 'departure') {
+            await iosFlowNavigator.selectDeparturePort(port);
+        } else {
+            await iosFlowNavigator.selectReturnPort(port);
+        }
     },
 );
 
@@ -96,5 +99,5 @@ Then(
 );
 
 When('I choose to add another {portDirection} port', async (direction: PortDirection) => {
-    await portPage(direction).addAnotherPortButton.click();
+    await portPage(direction).addAnotherPort();
 });

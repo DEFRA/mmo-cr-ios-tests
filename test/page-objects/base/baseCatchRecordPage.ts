@@ -1,5 +1,5 @@
 import { BasePage } from './basePage.ts';
-import { logStep, logError } from '../../common/logger.ts';
+import { logStep } from '../../common/logger.ts';
 
 export class BaseCatchRecordPage extends BasePage {
     protected pageId?: string;
@@ -51,10 +51,6 @@ export class BaseCatchRecordPage extends BasePage {
         return this.selector('ViewHeader.backButton');
     }
 
-    get branding() {
-        return this.selector('ViewHeader.branding');
-    }
-
     get newCatchRecordHeading() {
         return this.selector('New catch record');
     }
@@ -82,20 +78,12 @@ export class BaseCatchRecordPage extends BasePage {
         ];
     }
 
-    protected async clickFirstExisting(
-        candidates: ReturnType<typeof $>[],
-        notFoundMessage: string,
-    ) {
-        logStep('Attempting to click first existing candidate');
+    protected async firstExisting(candidates: ReturnType<typeof $>[]) {
         for (const candidate of candidates) {
             if (await candidate.isExisting()) {
-                logStep(`Found candidate and clicking it`);
-                await candidate.click();
-                return;
+                return candidate;
             }
         }
-
-        logError(`BaseCatchRecordPage: Candidates not found. ${notFoundMessage}`);
-        throw new Error(notFoundMessage);
+        return null;
     }
 }

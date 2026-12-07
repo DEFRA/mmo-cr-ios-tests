@@ -102,6 +102,10 @@ export class BasePage {
         return $('~Header.languageToggle');
     }
 
+    get branding() {
+        return this.selector('ViewHeader.branding');
+    }
+
     get homeTab() {
         return $('~TabBar.home');
     }
@@ -140,11 +144,14 @@ export class BasePage {
     async scrollToElementIfExisting(element: ReturnType<typeof $>) {
         if ((await element.isExisting()) && !(await element.isDisplayed())) {
             const selectorStr = element.selector as unknown as string;
+            const { y } = await element.getLocation();
+            const scrollDirection = y < 120 ? 'up' : 'down';
+            const swipeDirection = scrollDirection === 'up' ? 'down' : 'up';
 
             if (typeof selectorStr === 'string' && selectorStr.startsWith('~')) {
                 try {
                     await browser.execute('mobile: scroll', {
-                        direction: 'down',
+                        direction: scrollDirection,
                         name: selectorStr.substring(1),
                     });
                     if (await element.isDisplayed()) {
@@ -182,7 +189,7 @@ export class BasePage {
             }
 
             for (let i = 0; i < 10; i++) {
-                await browser.execute('mobile: swipe', { direction: 'up' });
+                await browser.execute('mobile: swipe', { direction: swipeDirection });
                 if (await element.isDisplayed()) {
                     return;
                 }
