@@ -166,9 +166,18 @@ export class IosFlowNavigator {
 
     async selectGearDetails(gearCode: string, variables: Record<string, string>) {
         logStep(`selectGearDetails gearCode=${gearCode}`);
-        await SelectGearPage.selectGear(gearCode);
+        const option =
+            (await SelectGearPage.findGearOption(gearCode)) ?? SelectGearPage.gearOption(gearCode);
+        await SelectGearPage.scrollToElementIfExisting(option);
+        const isAlreadySelected =
+            (await option.isSelected()) || (await option.getAttribute('value')) === '1';
+        if (!isAlreadySelected) {
+            await option.click();
+        }
         for (const [varName, varValue] of Object.entries(variables)) {
-            await SelectGearPage.enterGearVariable(gearCode, varName, varValue);
+            if (await SelectGearPage.gearVariableField(gearCode, varName).isExisting()) {
+                await SelectGearPage.enterGearVariable(gearCode, varName, varValue);
+            }
         }
         await SelectGearPage.continueToNextStep();
     }
