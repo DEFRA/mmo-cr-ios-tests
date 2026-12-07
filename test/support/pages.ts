@@ -11,14 +11,18 @@ import GearMeasurementsPage from '../page-objects/gear/gearMeasurementsPage.ts';
 import HomePage from '../page-objects/home/homePage.ts';
 import LandingStoragePage from '../page-objects/species/landingStoragePage.ts';
 import LandingStorageSpeciesPage from '../page-objects/species/landingStorageSpeciesPage.ts';
+import NewCatchRecordPage from '../page-objects/home/newCatchRecordPage.ts';
 import RecordSpeciesWeightsPage from '../page-objects/species/recordSpeciesWeightsPage.ts';
+import RemoveGearPage from '../page-objects/gear/removeGearPage.ts';
 import SelectGearPage from '../page-objects/gear/selectGearPage.ts';
 import SelectPortDeparturePage from '../page-objects/port/selectPortDeparturePage.ts';
 import SelectPortReturnPage from '../page-objects/port/selectPortReturnPage.ts';
 import SelectVesselPage from '../page-objects/tripDetails/selectVesselPage.ts';
+import SettingsPage from '../page-objects/settings/settingsPage.ts';
 import SignInPage from '../page-objects/auth/signInPage.ts';
 import SubmissionNudgePage from '../page-objects/tripDetails/submissionNudgePage.ts';
 import SubmissionSavedPage from '../page-objects/submission/submissionSavedPage.ts';
+import SubmissionSuccessPage from '../page-objects/submission/submissionSuccessPage.ts';
 import TripDateDeparturePage from '../page-objects/tripDetails/tripDateDeparturePage.ts';
 import TripDateReturnPage from '../page-objects/tripDetails/tripDateReturnPage.ts';
 import TripTodayPage from '../page-objects/tripDetails/tripTodayPage.ts';
@@ -43,6 +47,10 @@ const pages = {
         page: HomePage,
         heading: () => HomePage.catchRecordsHeading,
         scrollToHeading: true,
+    },
+    'draft action': {
+        page: NewCatchRecordPage,
+        heading: () => NewCatchRecordPage.heading,
     },
     'select vessel': {
         page: SelectVesselPage,
@@ -85,6 +93,7 @@ const pages = {
         heading: () => GearMeasurementsPage.heading,
     },
     'select gear': { page: SelectGearPage, heading: () => SelectGearPage.heading },
+    'remove gear': { page: RemoveGearPage, heading: () => RemoveGearPage.heading },
     'catch location': {
         page: CatchLocationPage,
         heading: () => CatchLocationPage.heading,
@@ -118,6 +127,15 @@ const pages = {
     'submission saved': {
         page: SubmissionSavedPage,
         heading: () => SubmissionSavedPage.heading,
+    },
+    'submission success': {
+        page: SubmissionSuccessPage,
+        heading: () => SubmissionSuccessPage.submissionMessage,
+    },
+    settings: {
+        page: SettingsPage,
+        heading: () => SettingsPage.heading,
+        scrollToHeading: true,
     },
 } satisfies Record<string, PageDefinition>;
 

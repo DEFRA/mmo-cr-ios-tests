@@ -3,9 +3,12 @@ import AddGearPage from '../page-objects/gear/addGearPage.ts';
 import AddPortPage from '../page-objects/port/addPortPage.ts';
 import AddSpeciesPage from '../page-objects/species/addSpeciesPage.ts';
 import CatchLocationPage from '../page-objects/catchLocation/catchLocationPage.ts';
+import CheckYourAnswersPage from '../page-objects/submission/checkYourAnswersPage.ts';
 import ConfirmSamePortPage from '../page-objects/port/confirmSamePortPage.ts';
 import GearMeasurementsPage from '../page-objects/gear/gearMeasurementsPage.ts';
 import HomePage from '../page-objects/home/homePage.ts';
+import LandingStoragePage from '../page-objects/species/landingStoragePage.ts';
+import LandingStorageSpeciesPage from '../page-objects/species/landingStorageSpeciesPage.ts';
 import RecordSpeciesWeightsPage from '../page-objects/species/recordSpeciesWeightsPage.ts';
 import SelectGearPage from '../page-objects/gear/selectGearPage.ts';
 import SelectPortDeparturePage from '../page-objects/port/selectPortDeparturePage.ts';
@@ -127,6 +130,18 @@ export class IosFlowNavigator {
         logStep(`enterSpeciesWeights weight=${weight}`);
         await RecordSpeciesWeightsPage.enterWeight(species, weight);
         await RecordSpeciesWeightsPage.continueToNextStep();
+    }
+
+    async completeLandingStorage(option: 'yes' | 'no', species?: string, weight?: string) {
+        logStep(`completeLandingStorage option=${option}`);
+        await LandingStoragePage.selectYesNo(option);
+        await LandingStoragePage.continueToNextStep();
+        if (option === 'yes' && species && weight) {
+            await LandingStorageSpeciesPage.heading.waitForDisplayed();
+            await LandingStorageSpeciesPage.enterWeight(species, weight);
+            await LandingStorageSpeciesPage.continueToNextStep();
+        }
+        await CheckYourAnswersPage.heading.waitForDisplayed();
     }
 }
 

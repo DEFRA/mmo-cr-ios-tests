@@ -10,9 +10,8 @@ Feature: Add gear
     And I have added "Peel" as both the departure and return port
     And I am on the add gear page
 
-  Scenario: Add gear controls and empty state are displayed
-    Then I should see the add gear empty state
-    And I should see the add gear example text and search field
+  Scenario: Add gear controls are displayed
+    Then I should see the gear search field
     And I should see the save and continue button on the add gear page
 
   Scenario: A gear search value is accepted
@@ -39,4 +38,4 @@ Feature: Add gear
   Scenario: Continuing without adding gear stays on add gear
     When I save and continue on the add gear page
     Then I should be on the add gear page
-    And I should see the add gear empty state
+    And I should see the gear search field

@@ -15,14 +15,6 @@ export class AddGearPage extends SearchDropdownPage {
         );
     }
 
-    get emptyStateText() {
-        return this.selector('No gear added yet. Add gear used by this vessel.');
-    }
-
-    get exampleText() {
-        return this.selector('For example, Bottom Trawl or Gillnet.');
-    }
-
     get validationError() {
         return this.selector('Select the gear you want to add');
     }

@@ -10,7 +10,7 @@ You are a Page Object authoring specialist for this WebdriverIO + Appium reposit
 ## Stack and repository conventions
 
 - WebdriverIO 9 + Appium (XCUITest) + Cucumber + Allure, TypeScript ESM (`"type": "module"`).
-- Page objects live in `test/page-objects/<category>/` (`auth`, `base`, `catchLocation`, `gear`, `home`, `port`, `species`, `submission`, `tripDetails`). Reuse `BasePage` from `../base/basePage.ts` for general app screens or `BaseCatchRecordPage` from `../base/baseCatchRecordPage.ts` for catch-record screens.
+- Page objects live in `test/page-objects/<category>/` (`auth`, `base`, `catchLocation`, `gear`, `home`, `port`, `settings`, `species`, `submission`, `tripDetails`). Reuse `BasePage` from `../base/basePage.ts` for general app screens or `BaseCatchRecordPage` from `../base/baseCatchRecordPage.ts` for catch-record screens.
 - Existing page objects generally export a named class and a default singleton, for example `export class AddPortPage ...` and `export default new AddPortPage();`. Use a matching camelCase filename such as `addPortPage.ts`.
 - Imports include the `.ts` extension. Use `logStep` from `../../common/logger.ts` for action methods; do not add manual Allure step wrappers.
 - Follow the selectors and conventions in existing page objects, including `port/addPortPage.ts`, `auth/signInPage.ts`, `gear/gearMeasurementsPage.ts`, and `base/baseCatchRecordPage.ts`.

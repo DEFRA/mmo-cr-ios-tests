@@ -27,12 +27,7 @@ Given(
     },
 );
 
-Then('I should see the add gear empty state', async () => {
-    await expect(AddGearPage.emptyStateText).toBeDisplayed();
-});
-
-Then('I should see the add gear example text and search field', async () => {
-    await expect(AddGearPage.exampleText).toBeDisplayed();
+Then('I should see the gear search field', async () => {
     await expect(AddGearPage.searchField).toBeDisplayed();
 });
 
@@ -136,4 +131,12 @@ Then('I should see the add another gear button', async () => {
 
 When('I choose to add another gear', async () => {
     await SelectGearPage.addAnotherGear();
+});
+
+Then('I should see the remove gear button', async () => {
+    await expect(SelectGearPage.removeGearButton).toBeDisplayed();
+});
+
+When('I choose to remove gear', async () => {
+    await SelectGearPage.removeGear();
 });

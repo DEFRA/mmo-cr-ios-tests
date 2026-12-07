@@ -1,12 +1,15 @@
 import { type DataTable, Given, Then, When } from '@wdio/cucumber-framework';
 import CheckYourAnswersPage from '../page-objects/submission/checkYourAnswersPage.ts';
 import LandingStoragePage from '../page-objects/species/landingStoragePage.ts';
+import SubmissionSavedPage from '../page-objects/submission/submissionSavedPage.ts';
 import SubmissionSuccessPage from '../page-objects/submission/submissionSuccessPage.ts';
 
 type Answer = 'yes' | 'no';
 
 const answerValues: Record<string, (value: string) => ReturnType<typeof $>> = {
     vessel: (value) => CheckYourAnswersPage.summaryValue(value),
+    'departure date': (value) => CheckYourAnswersPage.summaryValue(value),
+    'return date': (value) => CheckYourAnswersPage.summaryValue(value),
     'departure port': (value) => CheckYourAnswersPage.summaryValue(value),
     'return port': (value) => CheckYourAnswersPage.summaryValue(value),
     'statistical area': (value) => CheckYourAnswersPage.summaryValue(value),
@@ -15,13 +18,25 @@ const answerValues: Record<string, (value: string) => ReturnType<typeof $>> = {
     'gear variable': (value) => CheckYourAnswersPage.summaryValue(value),
     'species name': (value) => CheckYourAnswersPage.summaryValue(value),
     'weight above': (value) => CheckYourAnswersPage.weightValue(value),
+    'weight below': (value) => CheckYourAnswersPage.weightValue(value),
+    'weight discarded': (value) => CheckYourAnswersPage.weightValue(value),
+    'weight kept onboard': (value) => CheckYourAnswersPage.weightValue(value),
 };
 
 const changeButtons: Record<string, () => ReturnType<typeof $>> = {
-    vessel: () => CheckYourAnswersPage.changeTripVesselButton,
+    'departure date': () => CheckYourAnswersPage.changeDepartureDateButton,
+    'return date': () => CheckYourAnswersPage.changeReturnDateButton,
+    'departure port': () => CheckYourAnswersPage.changeDeparturePortButton,
+    'return port': () => CheckYourAnswersPage.changeReturnPortButton,
     'statistical area': () => CheckYourAnswersPage.changeStatisticalAreaButton,
     'gear name': () => CheckYourAnswersPage.changeGearNameButton,
+    'mesh size': () => CheckYourAnswersPage.changeMeshSizeButton,
     'species name': () => CheckYourAnswersPage.changeSpeciesNameButton,
+    'weight above': () => CheckYourAnswersPage.changeWeightAboveButton,
+    'weight below': () => CheckYourAnswersPage.changeWeightBelowButton,
+    'weight discarded': () => CheckYourAnswersPage.changeWeightDiscardedButton,
+    'species not landed': () => CheckYourAnswersPage.changeSpeciesNotLandedNameButton,
+    'weight kept onboard': () => CheckYourAnswersPage.changeWeightKeptOnboardButton,
 };
 
 Given('I have answered {answer} to the landing storage question', async (answer: Answer) => {
@@ -85,4 +100,8 @@ When('I accept and submit the catch record', async () => {
 
 Then('I should see the submission success message', async () => {
     await expect(SubmissionSuccessPage.submissionMessage).toBeDisplayed();
+});
+
+Then('I should see the offline submission saved message', async () => {
+    await expect(SubmissionSavedPage.savedMessage).toBeDisplayed();
 });

@@ -14,6 +14,11 @@ Then('I should see the create record button', async () => {
     await expect(HomePage.createRecordButton).toBeDisplayed();
 });
 
+Then('I should see the empty catch records message', async () => {
+    await HomePage.scrollToElement(HomePage.emptyRecordsMessage);
+    await expect(HomePage.emptyRecordsMessage).toBeDisplayed();
+});
+
 When('I toggle the how to record guidance', async () => {
     await HomePage.scrollToElement(HomePage.howToRecordLink);
     await HomePage.openHowToRecord();

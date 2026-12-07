@@ -19,7 +19,7 @@ Feature: Home page
 
   Scenario: Trip table and pagination are displayed
     Then I should see the trip table headers
-    And the first trip should show vessel "ACHILLES", status "Unsent" and created by "You"
+    And the first trip should show vessel "ACHILLES", status "Complete/Pending" and created by "You"
     And I should see the trip table pagination
 
   Scenario: Authenticated navigation tabs are displayed

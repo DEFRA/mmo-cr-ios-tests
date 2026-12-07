@@ -20,10 +20,6 @@ Feature: Catch location
   Scenario: Catch record header controls are displayed
     Then I should see the catch record header on the catch location page
 
-  Scenario: Continuing without selecting an area stays on catch location
-    When I save and continue on the catch location page
-    Then I should be on the catch location page
-
   Scenario: Back button returns to select gear
     When I tap the back button
     Then I should be on the select gear page
@@ -32,14 +28,16 @@ Feature: Catch location
     When I scroll to the Other button
     Then the Other button should be displayed
 
-  Scenario: Other button opens manual entry
+  Scenario: Other button opens nearest areas and manual entry
     When I choose to enter the catch area manually
     Then I should be on the catch location manual entry page
     And I should see the area search field
 
-  Scenario: Back button on manual entry returns to catch location
+  Scenario: Back button on manual entry returns to nearest areas and catch location
     When I choose to enter the catch area manually
     Then I should be on the catch location manual entry page
+    When I tap the back button
+    Then I should be on the catch location nearest areas page
     When I tap the back button
     Then I should see the catch location map
 

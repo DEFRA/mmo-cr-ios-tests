@@ -15,7 +15,7 @@ export class CheckYourAnswersPage extends BaseCatchRecordPage {
     }
 
     get speciesCaughtSection() {
-        return $('-ios predicate string:name == "Species"');
+        return this.staticText('Species', { index: 1 });
     }
 
     get speciesNotLandedSection() {

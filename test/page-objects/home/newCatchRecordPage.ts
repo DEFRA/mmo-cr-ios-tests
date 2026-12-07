@@ -4,45 +4,57 @@ import { logStep } from '../../common/logger.ts';
 export class NewCatchRecordPage extends BaseCatchRecordPage {
     protected override pageId = 'draftAction';
 
+    override get heading() {
+        return this.questionText;
+    }
+
     get questionText() {
         return this.selector('What do you want to do with your draft record?');
     }
 
     get completeThisRecordOption() {
-        return $('~CatchRecord.draftAction.option.complete');
+        return this.selector('CatchRecord.draftAction.option.complete');
     }
 
     get deleteThisRecordOption() {
-        return $('~CatchRecord.draftAction.option.delete');
+        return this.selector('CatchRecord.draftAction.option.delete');
     }
+
     get deleteConfirmationSheet() {
-        return $('~Delete this draft record?');
+        return $('//XCUIElementTypeSheet[@name="Delete this draft record?"]');
     }
 
     get deleteConfirmationText() {
-        return $('~This cannot be undone.');
+        return this.selector('This cannot be undone.');
     }
 
     get deleteConfirmButton() {
-        return $('~CatchRecord.draftAction.deleteConfirm');
+        return $(
+            '//XCUIElementTypeButton[@name="CatchRecord.draftAction.deleteConfirm" and @accessible="true"]',
+        );
+    }
+
+    get dismissDeleteSheetRegion() {
+        return this.selector('PopoverDismissRegion');
     }
 
     async chooseCompleteThisRecord() {
         logStep('chooseCompleteThisRecord');
         await this.completeThisRecordOption.click();
-        await this.saveContinueButton.click();
+        await this.continueToNextStep();
     }
 
     async chooseDeleteThisRecord() {
         logStep('chooseDeleteThisRecord');
         await this.deleteThisRecordOption.click();
-        await this.saveContinueButton.click();
+        await this.continueToNextStep();
     }
 
     async confirmDeleteDraftRecord() {
         logStep('confirmDeleteDraftRecord');
         await this.deleteConfirmationSheet.waitForDisplayed({ timeout: 10000 });
-        await this.deleteConfirmationText.waitForDisplayed({ timeout: 10000 });
+        await this.deleteConfirmationText.waitForExist({ timeout: 10000 });
+        await this.deleteConfirmButton.waitForExist({ timeout: 10000 });
         await this.deleteConfirmButton.click();
     }
 }
