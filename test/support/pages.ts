@@ -120,6 +120,7 @@ const pages = {
         page: RecordSpeciesWeightsPage,
         heading: () => RecordSpeciesWeightsPage.heading,
         validationError: () => RecordSpeciesWeightsPage.validationError,
+        scrollToHeading: true,
     },
     'landing storage': { page: LandingStoragePage, heading: () => LandingStoragePage.heading },
     'landing storage species': {

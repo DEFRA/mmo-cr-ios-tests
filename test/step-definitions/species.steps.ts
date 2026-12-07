@@ -114,3 +114,9 @@ Then('I should see the {string} weight error', async (error: string) => {
     await RecordSpeciesWeightsPage.scrollToElementIfExisting(errorElement);
     await expect(errorElement).toBeDisplayed();
 });
+
+Then('I should see a weight error containing {string}', async (text: string) => {
+    const errorElement = RecordSpeciesWeightsPage.weightErrorContaining(text);
+    await RecordSpeciesWeightsPage.scrollToElementIfExisting(errorElement);
+    await expect(errorElement).toBeDisplayed();
+});

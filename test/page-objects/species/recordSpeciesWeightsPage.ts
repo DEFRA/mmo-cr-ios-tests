@@ -4,14 +4,26 @@ import { logStep } from '../../common/logger.ts';
 type WeightKind = 'weightAbove' | 'weightBelow' | 'weightDiscarded';
 type AdditionalWeightKind = 'Below' | 'Discarded';
 
-const WEIGHT_ERROR_PREDICATES: Record<string, string> = {
-    'blank weight':
-        'name CONTAINS "Enter the weight above minimum size retained" OR name CONTAINS "Enter the Weight" OR name CONTAINS "Weight above minimum"',
-    'discarded higher than retained': 'name CONTAINS "must be higher"',
-    'decimal places': 'name CONTAINS "decimal" OR name CONTAINS "whole number"',
-    'more than 0kg': 'name CONTAINS "more than 0kg" OR name CONTAINS "more the 0KG"',
-    'over 10,000kg': 'name CONTAINS "10,000"',
-    'not a number': 'name CONTAINS "must be a number" OR name CONTAINS "whole number"',
+function containsTextPredicate(fragments: readonly string[]): string {
+    return fragments
+        .map(
+            (text) =>
+                `(name CONTAINS "${text}" OR label CONTAINS "${text}" OR value CONTAINS "${text}")`,
+        )
+        .join(' OR ');
+}
+
+const WEIGHT_ERROR_FRAGMENTS: Record<string, readonly string[]> = {
+    'blank weight': [
+        'Enter the weight above minimum size retained',
+        'Enter the Weight',
+        'Weight above minimum',
+    ],
+    'discarded higher than retained': ['must be higher'],
+    'decimal places': ['decimal', 'whole number'],
+    'more than 0kg': ['more than 0kg', 'more the 0KG'],
+    'over 10,000kg': ['10,000'],
+    'not a number': ['must be a number', 'whole number'],
 };
 
 export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
@@ -137,14 +149,22 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
         return this.selector('CatchRecord.removeSpecies.heading');
     }
 
+    weightErrorContaining(text: string) {
+        return $(
+            `-ios predicate string:type == "XCUIElementTypeStaticText" AND (${containsTextPredicate([text])})`,
+        );
+    }
+
     weightValidationMessage(error: string) {
-        const predicate = WEIGHT_ERROR_PREDICATES[error];
-        if (!predicate) {
+        const fragments = WEIGHT_ERROR_FRAGMENTS[error];
+        if (!fragments) {
             throw new Error(
-                `Unknown weight error "${error}". Expected one of: ${Object.keys(WEIGHT_ERROR_PREDICATES).join(', ')}`,
+                `Unknown weight error "${error}". Expected one of: ${Object.keys(WEIGHT_ERROR_FRAGMENTS).join(', ')}`,
             );
         }
-        return $(`-ios predicate string:type == "XCUIElementTypeStaticText" AND (${predicate})`);
+        return $(
+            `-ios predicate string:type == "XCUIElementTypeStaticText" AND (${containsTextPredicate(fragments)})`,
+        );
     }
 
     private async scrollAndFill(field: ReturnType<typeof $>, value: string) {
