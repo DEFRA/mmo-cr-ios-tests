@@ -4,6 +4,15 @@ import { logStep } from '../../common/logger.ts';
 type WeightKind = 'weightAbove' | 'weightBelow' | 'weightDiscarded';
 type AdditionalWeightKind = 'Below' | 'Discarded';
 
+const WEIGHT_ERROR_PREDICATES: Record<string, string> = {
+    'blank weight': 'name CONTAINS "Enter the Weight" OR name CONTAINS "Weight above minimum"',
+    'discarded higher than retained': 'name CONTAINS "must be higher"',
+    'decimal places': 'name CONTAINS "decimal" OR name CONTAINS "whole number"',
+    'more than 0kg': 'name CONTAINS "more than 0kg" OR name CONTAINS "more the 0KG"',
+    'over 10,000kg': 'name CONTAINS "10,000"',
+    'not a number': 'name CONTAINS "must be a number"',
+};
+
 export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
     protected override pageId = 'recordSpeciesWeights';
 
@@ -30,8 +39,9 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
     }
 
     private weightError(kind: WeightKind, speciesName: string) {
-        return $(
-            `(//XCUIElementTypeStaticText[@name="CatchRecord.recordSpeciesWeights.${kind}.${speciesName.toLowerCase()}"])[2]`,
+        return this.staticText(
+            `CatchRecord.recordSpeciesWeights.${kind}.${speciesName.toLowerCase()}`,
+            { index: 2 },
         );
     }
 
@@ -95,6 +105,20 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
 
     get removeSpeciesButton() {
         return this.selector('CatchRecord.recordSpeciesWeights.removeSpecies');
+    }
+
+    get removeSpeciesHeading() {
+        return $('//XCUIElementTypeStaticText[contains(@name, "Remove")]');
+    }
+
+    weightValidationMessage(error: string) {
+        const predicate = WEIGHT_ERROR_PREDICATES[error];
+        if (!predicate) {
+            throw new Error(
+                `Unknown weight error "${error}". Expected one of: ${Object.keys(WEIGHT_ERROR_PREDICATES).join(', ')}`,
+            );
+        }
+        return $(`-ios predicate string:type == "XCUIElementTypeStaticText" AND (${predicate})`);
     }
 
     private async scrollAndFill(field: ReturnType<typeof $>, value: string) {

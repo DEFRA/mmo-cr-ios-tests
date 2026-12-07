@@ -75,9 +75,7 @@ export class HomePage extends BasePage {
     }
 
     tableRowText(rowIndex: number, text: string) {
-        return $(
-            `(//XCUIElementTypeStaticText[@name="${text}" and @value="${text}"])[${String(rowIndex + 1)}]`,
-        );
+        return this.staticText(text, { value: text, index: rowIndex + 1 });
     }
 
     async openTrip(rowIndex: number) {

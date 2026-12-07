@@ -122,6 +122,14 @@ export class BasePage {
         return $(`//XCUIElementTypeTextField[@name="${name}"]`);
     }
 
+    staticText(name: string, options?: { value?: string; index?: number }) {
+        const attrs = options?.value
+            ? `@name="${name}" and @value="${options.value}"`
+            : `@name="${name}"`;
+        const xpath = `//XCUIElementTypeStaticText[${attrs}]`;
+        return $(options?.index ? `(${xpath})[${String(options.index)}]` : xpath);
+    }
+
     async scrollToElement(element: ReturnType<typeof $>) {
         logStep('scrollToElement');
         await element.waitForExist();

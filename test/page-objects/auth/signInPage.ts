@@ -7,7 +7,7 @@ export class SignInPage extends BasePage {
     }
 
     get emailLabel() {
-        return $('//XCUIElementTypeStaticText[@name="SignIn.emailField"]');
+        return this.staticText('SignIn.emailField');
     }
 
     get emailField() {
@@ -19,7 +19,7 @@ export class SignInPage extends BasePage {
     }
 
     get passwordLabel() {
-        return $('//XCUIElementTypeStaticText[@name="Password"]');
+        return this.staticText('Password');
     }
 
     get passwordField() {
