@@ -14,16 +14,11 @@ function containsTextPredicate(fragments: readonly string[]): string {
 }
 
 const WEIGHT_ERROR_FRAGMENTS: Record<string, readonly string[]> = {
-    'blank weight': [
-        'Enter the weight above minimum size retained',
-        'Enter the Weight',
-        'Weight above minimum',
-    ],
+    'blank weight': ['Enter the weight above minimum size retained'],
     'discarded higher than retained': ['must be higher'],
     'decimal places': ['decimal', 'whole number'],
-    'more than 0kg': ['more than 0kg', 'more the 0KG'],
+    'more than 0kg': ['more than 0kg'],
     'over 10,000kg': ['10,000'],
-    'not a number': ['must be a number', 'whole number'],
 };
 
 export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
@@ -89,10 +84,6 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
         return this.weightField('weightAbove', speciesName);
     }
 
-    weightAboveError(speciesName: string) {
-        return this.weightError('weightAbove', speciesName);
-    }
-
     weightBelowLabel(speciesName: string) {
         return this.weightLabel('weightBelow', speciesName);
     }
@@ -101,20 +92,12 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
         return this.weightField('weightBelow', speciesName);
     }
 
-    weightBelowError(speciesName: string) {
-        return this.weightError('weightBelow', speciesName);
-    }
-
     weightDiscardedLabel(speciesName: string) {
         return this.weightLabel('weightDiscarded', speciesName);
     }
 
     weightDiscardedField(speciesName: string) {
         return this.weightField('weightDiscarded', speciesName);
-    }
-
-    weightDiscardedError(speciesName: string) {
-        return this.weightError('weightDiscarded', speciesName);
     }
 
     addWeightBelowButton(speciesName: string) {
@@ -185,24 +168,6 @@ export class RecordSpeciesWeightsPage extends BaseCatchRecordPage {
         await expect(fieldError).toBeDisplayed();
         const fieldErrorText = await this.getElementText(fieldError);
         expect(fragments.some((fragment) => fieldErrorText.includes(fragment))).toBe(true);
-    }
-
-    weightErrorContaining(text: string) {
-        return $(
-            `-ios predicate string:type == "XCUIElementTypeStaticText" AND (${containsTextPredicate([text])})`,
-        );
-    }
-
-    weightValidationMessage(error: string) {
-        const fragments = WEIGHT_ERROR_FRAGMENTS[error];
-        if (!fragments) {
-            throw new Error(
-                `Unknown weight error "${error}". Expected one of: ${Object.keys(WEIGHT_ERROR_FRAGMENTS).join(', ')}`,
-            );
-        }
-        return $(
-            `-ios predicate string:type == "XCUIElementTypeStaticText" AND (${containsTextPredicate(fragments)})`,
-        );
     }
 
     private async scrollAndFill(field: ReturnType<typeof $>, value: string) {
